@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail, Send, Terminal, Trophy } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Mail, Send, Terminal, Trophy } from 'lucide-react';
+import { GitHubIcon, LinkedInIcon } from './BrandIcons';
 import { PROFILE } from '../data/profile';
 import { useSite } from '../context/SiteContext';
 
@@ -114,7 +115,7 @@ export const ContactFooter: React.FC = () => {
                     className="inline-flex items-center justify-between px-4 py-3 rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-semibold text-[var(--fg)] transition"
                   >
                     <span className="inline-flex items-center gap-2">
-                      <Linkedin className="w-4 h-4 text-[#0A66C2]" />
+                      <LinkedInIcon className="w-4 h-4 text-[#0A66C2]" />
                       LinkedIn
                     </span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-[var(--fg-soft)]" />
@@ -126,7 +127,7 @@ export const ContactFooter: React.FC = () => {
                     className="inline-flex items-center justify-between px-4 py-3 rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-semibold text-[var(--fg)] transition"
                   >
                     <span className="inline-flex items-center gap-2">
-                      <Github className="w-4 h-4" />
+                      <GitHubIcon className="w-4 h-4" />
                       GitHub
                     </span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-[var(--fg-soft)]" />

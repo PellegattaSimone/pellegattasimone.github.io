@@ -56,11 +56,11 @@ Rather than a static online résumé, **simonepellegatta.com** turns real engine
 
 | Layer | Technology |
 | :--- | :--- |
-| Framework | React 19 + TypeScript 5 |
-| Bundler | Vite 6 |
+| Framework | React 19 + TypeScript 7 |
+| Bundler | Vite 8 |
 | Styling | Tailwind CSS v4 + CSS Custom Properties (`light`, `dark`, `quantum`) |
-| Motion | Framer Motion 12 (respecting `reducedMotion="user"`) |
-| Icons | Lucide React |
+| Motion | Framer Motion 15 (respecting `reducedMotion="user"`) |
+| Icons | Lucide React + inline SVG brand marks |
 | Audio / Graphics | Native Web Audio API, HTML5 Canvas, inline SVG |
 | Deployment | GitHub Pages via GitHub Actions (`simonepellegatta.com`) |
 

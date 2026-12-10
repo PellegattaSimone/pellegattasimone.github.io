@@ -6,12 +6,11 @@ import {
   Clock,
   Copy,
   FileText,
-  Github,
-  Linkedin,
   Mail,
   Sparkles,
   Terminal,
 } from 'lucide-react';
+import { GitHubIcon, LinkedInIcon } from './BrandIcons';
 import { PROFILE } from '../data/profile';
 import { useSite } from '../context/SiteContext';
 
@@ -358,7 +357,7 @@ export const Hero: React.FC = () => {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] transition"
               >
-                <Github className="w-3.5 h-3.5" />
+                <GitHubIcon className="w-3.5 h-3.5" />
                 github.com/{PROFILE.githubHandle}
               </a>
               <a
@@ -367,7 +366,7 @@ export const Hero: React.FC = () => {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] transition"
               >
-                <Linkedin className="w-3.5 h-3.5 text-[#0A66C2]" />
+                <LinkedInIcon className="w-3.5 h-3.5 text-[#0A66C2]" />
                 {PROFILE.linkedinHandle}
               </a>
               <button
