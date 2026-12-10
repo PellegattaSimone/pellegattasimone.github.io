@@ -12,7 +12,37 @@ interface TermLine {
 
 const SECRET_FLAG = 'SP{m3t4l_t0_qu4ntum_2026}';
 
-const QUICK_COMMANDS = ['neofetch', 'projects', 'traceroute aalto', 'bench', 'ctf', 'help'];
+const COMMAND_POOL = [
+  'neofetch',
+  'whoami',
+  'projects',
+  'awards',
+  'languages',
+  'factor 35',
+  'factor 91',
+  'ping milan',
+  'ping espoo',
+  'traceroute aalto',
+  'bench',
+  'matrix',
+  'open movhex',
+  'open shor',
+  'open talonis',
+  'cv',
+  'ctf',
+];
+
+function rollSuggestions(): { chips: string[]; placeholders: string[] } {
+  const pool = [...COMMAND_POOL];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return {
+    chips: [...pool.slice(0, 5), 'help'],
+    placeholders: pool.slice(5, 8),
+  };
+}
 
 function factorInt(n: number): string {
   if (!Number.isInteger(n) || n < 4 || n > 1000000) {
@@ -52,6 +82,7 @@ export const TerminalModal: React.FC = () => {
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
   const [histIdx, setHistIdx] = useState(-1);
+  const [suggestions, setSuggestions] = useState(rollSuggestions);
 
   // Hidden terminal interactive modes: 'bench' reaction latency game & 'matrix' hex rain
   const [benchState, setBenchState] = useState<'idle' | 'waiting' | 'go'>('idle');
@@ -67,6 +98,7 @@ export const TerminalModal: React.FC = () => {
 
   useEffect(() => {
     if (terminalOpen) {
+      setSuggestions(rollSuggestions());
       window.setTimeout(() => inputRef.current?.focus(), 60);
     } else if (benchTimerRef.current) {
       window.clearTimeout(benchTimerRef.current);
@@ -406,8 +438,9 @@ export const TerminalModal: React.FC = () => {
         }
         break;
 
-      case 'sudo':
-        if (arg.toLowerCase().includes('hire')) {
+      case 'sudo': {
+        const sub = arg.trim().toLowerCase().replace(/\s+/g, ' ');
+        if (sub === 'hire simone' || sub === 'hire simone pellegatta') {
           pushLines([
             {
               kind: 'accent',
@@ -420,10 +453,13 @@ export const TerminalModal: React.FC = () => {
             },
           ]);
           unlockEgg('root-hire');
+        } else if (sub === 'hire') {
+          pushLines([{ kind: 'error', text: 'sudo: hire requires a target argument.' }]);
         } else {
           pushLines([{ kind: 'output', text: 'visitor is not in the sudoers file. This incident will be reported.' }]);
         }
         break;
+      }
 
       case 'clear':
         setLines([]);
@@ -488,7 +524,7 @@ export const TerminalModal: React.FC = () => {
 
             {/* Quick Command Chips */}
             <div className="px-4 py-2 bg-[#080e1a] border-b border-slate-800/80 flex flex-wrap gap-1.5">
-              {QUICK_COMMANDS.map((cmd) => (
+              {suggestions.chips.map((cmd) => (
                 <button
                   key={cmd}
                   type="button"
@@ -574,7 +610,7 @@ export const TerminalModal: React.FC = () => {
                 placeholder={
                   benchState !== 'idle'
                     ? 'Press Enter when SIGNAL: GO! appears…'
-                    : 'Type a command (try `traceroute aalto`, `bench`, `matrix`, `ctf`)…'
+                    : `Type a command (try ${suggestions.placeholders.map((c) => `\`${c}\``).join(', ')})…`
                 }
                 className="flex-1 bg-transparent text-white placeholder-slate-500 focus:outline-none"
                 autoComplete="off"
