@@ -38,35 +38,33 @@ function decodeBase64Token(token: string): string | null {
   }
 }
 
-const COMMAND_POOL = [
-  'neofetch',
-  'whoami',
-  'projects',
-  'awards',
-  'languages',
-  'factor 35',
-  'factor 91',
-  'ping milan',
-  'ping espoo',
-  'traceroute aalto',
-  'bench',
-  'matrix',
-  'open movhex',
-  'open shor',
-  'open talonis',
-  'cv',
-  'ctf',
+const COMMAND_GROUPS: readonly (readonly string[])[] = [
+  ['neofetch', 'whoami'],
+  ['projects', 'awards', 'languages'],
+  ['open movhex', 'open shor', 'open talonis', 'open packron', 'open mesos'],
+  ['factor 35', 'factor 91', 'factor 77'],
+  ['ping milan', 'ping espoo', 'traceroute aalto'],
+  ['ls -la', 'cat index.html', 'head index.html', 'curl simonepellegatta.com', 'view-source'],
+  ['bench'],
+  ['matrix'],
+  ['cv'],
+  ['ctf'],
 ];
 
+function pickRandom<T>(items: readonly T[]): T {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
 function rollSuggestions(): { chips: string[]; placeholders: string[] } {
-  const pool = [...COMMAND_POOL];
-  for (let i = pool.length - 1; i > 0; i--) {
+  const groups = [...COMMAND_GROUPS];
+  for (let i = groups.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
+    [groups[i], groups[j]] = [groups[j], groups[i]];
   }
+  const picked = groups.map((group) => pickRandom(group));
   return {
-    chips: [...pool.slice(0, 5), 'help'],
-    placeholders: pool.slice(5, 8),
+    chips: [...picked.slice(0, 5), 'help'],
+    placeholders: picked.slice(5, 8),
   };
 }
 
@@ -257,7 +255,7 @@ export const TerminalModal: React.FC = () => {
               'Available commands:',
               '  whoami              Profile summary',
               '  neofetch            System & academic telemetry',
-              '  projects / ls       List projects & interactive labs',
+              '  projects / ls       List projects & labs (or `ls -la`, `cat <file>`)',
               '  open <id>           Launch a project lab (talonis, packron, movhex, shor, mesos, asl, typed, naopoint)',
               '  factor <n>          Run fast factorization on integer n',
               '  traceroute <host>   Trace European academic network hops (e.g. `traceroute aalto`)',
@@ -268,6 +266,7 @@ export const TerminalModal: React.FC = () => {
               `  theme <mode>        Switch theme: light | dark${quantumUnlocked ? ' | quantum' : ''}`,
               '  cv                  Open original CV PDF viewer',
               '  ctf                 View hidden Capture-The-Flag challenge',
+              '  base64 -d <str>     Decode a Base64 string',
               '  flag <SP{...}>      Submit a CTF flag',
               '  sudo <cmd>          Run a privileged command',
               '  clear / exit        Clear or close shell',

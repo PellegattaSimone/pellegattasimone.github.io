@@ -142,8 +142,21 @@ export const Hero: React.FC = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hoverMq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    let canHover = hoverMq.matches;
+    const onHoverChange = () => {
+      canHover = hoverMq.matches;
+      if (!canHover) {
+        pointerRef.current = { x: -1000, y: -1000 };
+      }
+    };
+    hoverMq.addEventListener('change', onHoverChange);
+
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) {
+      hoverMq.removeEventListener('change', onHoverChange);
+      return;
+    }
 
     let rafId = 0;
     let width = 0;
@@ -186,13 +199,23 @@ export const Hero: React.FC = () => {
       const warmRgb =
         theme === 'quantum' ? '245, 158, 11' : theme === 'dark' ? '251, 146, 60' : '217, 72, 38';
 
+      // On touchscreens (no hover cursor), drift a gentle ambient pulse instead of sticking to tap points
+      const useAmbientDrift = !canHover && !reduced && width > 0 && height > 0;
+      const focusX = useAmbientDrift
+        ? width * (0.5 + 0.36 * Math.cos(t * 0.42))
+        : pointerRef.current.x;
+      const focusY = useAmbientDrift
+        ? height * (0.38 + 0.28 * Math.sin(t * 0.29))
+        : pointerRef.current.y;
+      const intensityScale = useAmbientDrift ? 0.72 : 1;
+
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
           const cx = col * dx + (row % 2 ? dx / 2 : 0);
           const cy = row * dy;
-          const dist = Math.hypot(cx - pointerRef.current.x, cy - pointerRef.current.y);
+          const dist = Math.hypot(cx - focusX, cy - focusY);
           const wave = Math.sin(cx * 0.008 + cy * 0.008 - t) * 0.5 + 0.5;
-          const proximity = Math.max(0, 1 - dist / 210);
+          const proximity = Math.max(0, 1 - dist / 210) * intensityScale;
 
           const baseAlpha = theme === 'light' ? 0.045 : 0.065;
           const alpha = baseAlpha + proximity * 0.24 + wave * 0.025;
@@ -219,6 +242,7 @@ export const Hero: React.FC = () => {
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      hoverMq.removeEventListener('change', onHoverChange);
     };
   }, [theme]);
 
@@ -253,7 +277,8 @@ export const Hero: React.FC = () => {
     }
   };
 
-  const handlePortraitMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handlePortraitMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
@@ -266,11 +291,13 @@ export const Hero: React.FC = () => {
     <section
       id="top"
       className="relative pt-20 pb-12 sm:pt-32 sm:pb-24 overflow-hidden border-b border-[var(--border)]"
-      onMouseMove={(e) => {
+      onPointerMove={(e) => {
+        if (e.pointerType !== 'mouse') return;
         const rect = e.currentTarget.getBoundingClientRect();
         pointerRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
       }}
-      onMouseLeave={() => {
+      onPointerLeave={(e) => {
+        if (e.pointerType !== 'mouse') return;
         pointerRef.current = { x: -1000, y: -1000 };
       }}
     >
@@ -436,8 +463,8 @@ export const Hero: React.FC = () => {
             <div
               className="relative w-full max-w-[376px]"
               style={{ perspective: '1000px' }}
-              onMouseMove={handlePortraitMove}
-              onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
+              onPointerMove={handlePortraitMove}
+              onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
             >
               {/* Crisp precision framing accent */}
               <div
