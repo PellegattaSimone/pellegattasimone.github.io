@@ -20,6 +20,14 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# Local CV LaTeX sources & TeX build artifacts (never commit personal .tex)
+Curriculum_Vitae_*.tex
+*.aux
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
 # Editor & OS files
 .vscode/*
 !.vscode/extensions.json

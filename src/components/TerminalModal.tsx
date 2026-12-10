@@ -12,7 +12,7 @@ interface TermLine {
 
 const SECRET_FLAG = 'SP{m3t4l_t0_qu4ntum_2026}';
 
-const QUICK_COMMANDS = ['neofetch', 'projects', 'factor 35', 'ctf', 'sudo hire simone', 'help'];
+const QUICK_COMMANDS = ['neofetch', 'projects', 'traceroute aalto', 'bench', 'ctf', 'help'];
 
 function factorInt(n: number): string {
   if (!Number.isInteger(n) || n < 4 || n > 1000000) {
@@ -44,25 +44,79 @@ export const TerminalModal: React.FC = () => {
 
   const [lines, setLines] = useState<TermLine[]>([
     { id: 1, kind: 'accent', text: 'SimoneOS v2026.12 — Interactive Shell (simonepellegatta.com)' },
-    { id: 2, kind: 'output', text: 'Type `help` for commands, `open movhex` to launch a lab, or `ctf` for a puzzle.' },
+    { id: 2, kind: 'output', text: 'Type `help` for commands, `open movhex` for a lab, `bench` for a latency test, or `ctf`.' },
   ]);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
   const [histIdx, setHistIdx] = useState(-1);
 
+  // Hidden terminal interactive modes: 'bench' reaction latency game & 'matrix' hex rain
+  const [benchState, setBenchState] = useState<'idle' | 'waiting' | 'go'>('idle');
+  const benchStartRef = useRef<number>(0);
+  const benchTimerRef = useRef<number | null>(null);
+  const bestBenchRef = useRef<number | null>(null);
+  const [matrixActive, setMatrixActive] = useState(false);
+
   const counterRef = useRef(10);
   const endRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const matrixCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     if (terminalOpen) {
       window.setTimeout(() => inputRef.current?.focus(), 60);
+    } else if (benchTimerRef.current) {
+      window.clearTimeout(benchTimerRef.current);
+      benchTimerRef.current = null;
+      setBenchState('idle');
+      setMatrixActive(false);
     }
   }, [terminalOpen]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [lines]);
+
+  // Brief 3.5-second hex/qubit rain inside terminal when `matrix` is run
+  useEffect(() => {
+    if (!matrixActive) return;
+    const canvas = matrixCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.max(300, Math.floor(rect.width));
+    canvas.height = Math.max(180, Math.floor(rect.height));
+
+    const chars = '01ABCDEF|ψ⟩⟩λ∑';
+    const fontSize = 13;
+    const cols = Math.floor(canvas.width / fontSize);
+    const drops = Array.from({ length: cols }, () => Math.floor(Math.random() * -18));
+
+    let raf = 0;
+    const draw = () => {
+      ctx.fillStyle = 'rgba(6, 10, 18, 0.16)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = `${fontSize}px JetBrains Mono, monospace`;
+      for (let i = 0; i < drops.length; i++) {
+        const ch = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.96) {
+          drops[i] = 0;
+        }
+        drops[i] += 1;
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    const stopTimer = window.setTimeout(() => setMatrixActive(false), 3500);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(stopTimer);
+    };
+  }, [matrixActive]);
 
   const pushLines = (entries: Omit<TermLine, 'id'>[]) => {
     setLines((prev) => [
@@ -71,7 +125,44 @@ export const TerminalModal: React.FC = () => {
     ]);
   };
 
+  const handleBenchTrigger = () => {
+    if (benchState === 'waiting') {
+      if (benchTimerRef.current) window.clearTimeout(benchTimerRef.current);
+      benchTimerRef.current = null;
+      setBenchState('idle');
+      pushLines([{ kind: 'error', text: '[BENCH] False start! Wait for `>>> SIGNAL: GO! <<<` before pressing Enter.' }]);
+      return;
+    }
+    if (benchState === 'go') {
+      const elapsed = Math.round(performance.now() - benchStartRef.current);
+      setBenchState('idle');
+      const isBest = bestBenchRef.current === null || elapsed < bestBenchRef.current;
+      if (isBest) bestBenchRef.current = elapsed;
+      const comparison =
+        elapsed < 220
+          ? 'Faster than a Milan → New York round-trip!'
+          : elapsed < 320
+            ? 'Solid reflexes — right around a cross-ocean TCP handshake.'
+            : 'Room to shave a few milliseconds off the critical path!';
+      pushLines([
+        {
+          kind: 'accent',
+          text: [
+            `[BENCH] Human I/O latency: ${elapsed} ms  (session best: ${bestBenchRef.current} ms)`,
+            `        Ref: L1 cache ~0.000001 ms · Milan→Espoo ~14.2 ms · You: ${elapsed} ms`,
+            `        ${comparison}`,
+          ].join('\n'),
+        },
+      ]);
+    }
+  };
+
   const runCommand = (raw: string) => {
+    if (benchState !== 'idle') {
+      handleBenchTrigger();
+      return;
+    }
+
     const cmd = raw.trim();
     if (!cmd) return;
 
@@ -95,6 +186,9 @@ export const TerminalModal: React.FC = () => {
               '  projects / ls       List projects & interactive labs',
               '  open <id>           Launch a project lab (talonis, packron, movhex, shor, mesos, asl, typed, naopoint)',
               '  factor <n>          Run fast factorization on integer n',
+              '  traceroute <host>   Trace European academic network hops (e.g. `traceroute aalto`)',
+              '  bench               Play mini HPC human-latency reaction benchmark',
+              '  matrix              Run brief hex/qubit rain inside the terminal',
               '  awards              List honors & competitions',
               '  languages           Show spoken languages (CEFR)',
               '  theme <mode>        Switch theme: light | dark | quantum',
@@ -141,10 +235,10 @@ export const TerminalModal: React.FC = () => {
           {
             kind: 'output',
             text: PROJECTS.map(
-              (p) => `  ${p.id.padEnd(18)} [${p.year}] ${p.title} ${p.labType ? '(LIVE LAB)' : ''}`
+              (p) => `  ${p.id.padEnd(18)} [${p.year}] ${p.title} ${p.labType ? '(LAB)' : ''}`
             ).join('\n'),
           },
-          { kind: 'accent', text: 'Tip: run `open movhex` or `open shor` to launch a live lab!' },
+          { kind: 'accent', text: 'Tip: run `open talonis` or `open movhex` to launch a live lab!' },
         ]);
         break;
 
@@ -167,6 +261,48 @@ export const TerminalModal: React.FC = () => {
 
       case 'factor':
         pushLines([{ kind: 'accent', text: factorInt(Number(arg)) }]);
+        break;
+
+      case 'traceroute': {
+        const target = (arg || 'aalto.fi').trim();
+        const hops = [
+          `traceroute to ${target}, 6 hops max, 60 byte packets`,
+          ' 1  gw-oggiono.lombardia.it (10.0.0.1)           0.7 ms',
+          ' 2  core-bovisa.polimi.it (131.175.12.1)         1.4 ms',
+          ' 3  ix-belval.uni.lu (158.64.76.4)               8.9 ms',
+          ' 4  ams-ix.tudelft.nl (145.94.2.18)             13.1 ms',
+          ' 5  med-peering.upatras.gr (150.140.8.2)        19.6 ms',
+          ` 6  otaniemi-hpc.aalto.fi (${target})           14.2 ms  [sauna online]`,
+        ];
+        hops.forEach((line, idx) => {
+          window.setTimeout(() => {
+            pushLines([{ kind: idx === 0 || idx === hops.length - 1 ? 'accent' : 'output', text: line }]);
+          }, idx * 140);
+        });
+        break;
+      }
+
+      case 'bench':
+      case 'reflex': {
+        setBenchState('waiting');
+        pushLines([
+          {
+            kind: 'output',
+            text: '[BENCH] Human-to-Kernel Latency Test armed… wait for SIGNAL: GO!, then hit Enter!',
+          },
+        ]);
+        const delayMs = 1400 + Math.floor(Math.random() * 2200);
+        benchTimerRef.current = window.setTimeout(() => {
+          benchStartRef.current = performance.now();
+          setBenchState('go');
+          pushLines([{ kind: 'accent', text: '>>> SIGNAL: GO! PRESS ENTER NOW! <<<' }]);
+        }, delayMs);
+        break;
+      }
+
+      case 'matrix':
+        setMatrixActive(true);
+        pushLines([{ kind: 'accent', text: '[MATRIX] Initializing 3.5s hex/qubit stream…' }]);
         break;
 
       case 'awards':
@@ -310,7 +446,7 @@ export const TerminalModal: React.FC = () => {
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl rounded-2xl overflow-hidden border border-slate-700/80 bg-[#060a12] text-slate-100 shadow-2xl flex flex-col max-h-[82vh]"
+            className="relative w-full max-w-3xl rounded-2xl overflow-hidden border border-slate-700/80 bg-[#060a12] text-slate-100 shadow-2xl flex flex-col max-h-[82vh]"
           >
             {/* Terminal Titlebar */}
             <div className="px-4 py-3 bg-[#0c1322] border-b border-slate-800 flex items-center justify-between gap-2">
@@ -347,11 +483,18 @@ export const TerminalModal: React.FC = () => {
               ))}
             </div>
 
-            {/* Output Scrollback */}
+            {/* Output Scrollback + Optional Matrix Overlay */}
             <div
-              className="flex-1 overflow-y-auto p-4 font-mono text-xs sm:text-[13px] leading-relaxed space-y-2"
+              className="relative flex-1 overflow-y-auto p-4 font-mono text-xs sm:text-[13px] leading-relaxed space-y-2 min-h-[260px]"
               onClick={() => inputRef.current?.focus()}
             >
+              {matrixActive && (
+                <canvas
+                  ref={matrixCanvasRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 w-full h-full z-10 opacity-85"
+                />
+              )}
               {lines.map((line) => (
                 <pre
                   key={line.id}
@@ -380,13 +523,20 @@ export const TerminalModal: React.FC = () => {
               }}
               className="px-4 py-3 bg-[#0a101d] border-t border-slate-800 flex items-center gap-2 font-mono text-xs sm:text-sm"
             >
-              <span className="text-emerald-400 font-bold shrink-0">visitor@simone:~$</span>
+              <span className="text-emerald-400 font-bold shrink-0">
+                {benchState === 'go'
+                  ? 'GO! >'
+                  : benchState === 'waiting'
+                    ? 'WAIT…'
+                    : 'visitor@simone:~$'}
+              </span>
               <input
                 ref={inputRef}
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => {
+                  if (benchState !== 'idle') return;
                   if (e.key === 'ArrowUp' && history.length > 0) {
                     e.preventDefault();
                     const nextIdx = Math.min(histIdx + 1, history.length - 1);
@@ -404,7 +554,11 @@ export const TerminalModal: React.FC = () => {
                     }
                   }
                 }}
-                placeholder="Type a command (try `neofetch`, `factor 91`, `ctf`)…"
+                placeholder={
+                  benchState !== 'idle'
+                    ? 'Press Enter when SIGNAL: GO! appears…'
+                    : 'Type a command (try `traceroute aalto`, `bench`, `matrix`, `ctf`)…'
+                }
                 className="flex-1 bg-transparent text-white placeholder-slate-500 focus:outline-none"
                 autoComplete="off"
                 spellCheck={false}

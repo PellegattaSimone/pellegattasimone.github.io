@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { EASTER_EGGS, type ProjectItem } from '../data/profile';
+import { EASTER_EGGS, PROJECTS, type ProjectItem } from '../data/profile';
 
 export type ThemeMode = 'light' | 'dark' | 'quantum';
 
@@ -72,8 +72,51 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [cvOpen, setCvOpen] = useState(false);
   const [eggModalOpen, setEggModalOpen] = useState(false);
-  const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
+  const [activeProjectState, setActiveProjectState] = useState<ProjectItem | null>(() => {
+    try {
+      const m = window.location.hash.match(/^#lab=([a-z0-9-]+)$/i);
+      if (m) {
+        return PROJECTS.find((p) => p.id.toLowerCase() === m[1].toLowerCase()) ?? null;
+      }
+    } catch {
+      // ignore
+    }
+    return null;
+  });
   const [confettiBurstId, setConfettiBurstId] = useState(0);
+
+  const setActiveProject = useCallback((project: ProjectItem | null) => {
+    setActiveProjectState(project);
+    try {
+      if (project) {
+        const targetHash = `#lab=${project.id}`;
+        if (window.location.hash !== targetHash) {
+          window.history.replaceState(null, '', targetHash);
+        }
+      } else if (window.location.hash.startsWith('#lab=')) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    } catch {
+      // ignore history errors
+    }
+  }, []);
+
+  // Sync deep-link hash changes (#lab=<project-id>)
+  useEffect(() => {
+    const onHashChange = () => {
+      const m = window.location.hash.match(/^#lab=([a-z0-9-]+)$/i);
+      if (m) {
+        const found = PROJECTS.find((p) => p.id.toLowerCase() === m[1].toLowerCase()) ?? null;
+        setActiveProjectState(found);
+      } else {
+        setActiveProjectState(null);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const activeProject = activeProjectState;
 
   const toastCounter = useRef(0);
   const konamiIndex = useRef(0);

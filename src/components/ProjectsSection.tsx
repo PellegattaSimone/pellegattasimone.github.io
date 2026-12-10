@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, ExternalLink, FlaskConical, FolderGit2, Layers, X } from 'lucide-react';
+import { ArrowUpRight, Check, ExternalLink, FlaskConical, FolderGit2, Layers, Link2, X } from 'lucide-react';
 import { PROJECTS, type ProjectItem } from '../data/profile';
 import { useSite } from '../context/SiteContext';
 import {
@@ -52,8 +52,21 @@ function renderLab(labType?: ProjectItem['labType']) {
 }
 
 export const ProjectsSection: React.FC = () => {
-  const { activeProject, setActiveProject } = useSite();
+  const { activeProject, setActiveProject, pushToast } = useSite();
   const [category, setCategory] = useState<CategoryFilter>('All');
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  const copyLabLink = async (project: ProjectItem) => {
+    const url = `${window.location.origin}/#lab=${project.id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setLinkCopied(true);
+      pushToast('Direct lab link copied!', url, 'success');
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      pushToast('Lab URL', url, 'info');
+    }
+  };
 
   const filtered =
     category === 'All' ? PROJECTS : PROJECTS.filter((p) => p.category === category);
@@ -283,14 +296,34 @@ export const ProjectsSection: React.FC = () => {
                   <p className="text-sm text-[var(--fg-muted)] mt-0.5">{activeProject.subtitle}</p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveProject(null)}
-                  className="inline-flex items-center justify-center h-9 w-9 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg)] hover:border-[var(--accent)] transition cursor-pointer shrink-0"
-                  aria-label="Close project modal"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => copyLabLink(activeProject)}
+                    className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl font-mono text-xs bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition cursor-pointer"
+                    title="Copy direct shareable link to this lab"
+                  >
+                    {linkCopied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-500" />
+                        <span className="hidden sm:inline text-emerald-500">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Link2 className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">Share Link</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveProject(null)}
+                    className="inline-flex items-center justify-center h-9 w-9 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg)] hover:border-[var(--accent)] transition cursor-pointer"
+                    aria-label="Close project modal"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
               {/* Interactive Playground Box */}

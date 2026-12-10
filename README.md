@@ -19,7 +19,7 @@ Cloud & Network Infrastructures · High-Performance Computing · Quantum Computi
 Rather than a static online résumé, **simonepellegatta.com** turns real engineering work and personal interests into hands-on browser experiences:
 
 - **Interactive Hero & Editorial Focus Lens** — Live Milan (`CET/CEST`) & Espoo (`EET/EEST`) dual telemetry clock, pointer-reactive hexagonal constellation canvas, and a 5-lens editorial dossier framing an unobstructed studio portrait (*Overview*, *HPC*, *Quantum*, *Security*, *Beyond*).
-- **9 Runnable Project Labs** — Launch interactive playgrounds directly inside project deep-dive modals:
+- **9 Runnable Project Labs (with `#lab=` Deep-Links)** — Share direct links like `simonepellegatta.com/#lab=shor` or `#lab=talonis` that open straight into each live playground:
   1. **Talonis** *(Co-Founder · Early Stage)*: Non-destructive OT security guardrail & EU NIS2 / CRA / IEC 62443 validator.
   2. **PackrOn** *(Co-Creator · Live App)*: Road-trip route & fuel/toll cost preview linked to the live Next.js + Gemini + Supabase app.
   3. **Movhex**: Dynamic hexagonal grid Dijkstra pathfinder with editable terrain weights & directed air routes.
@@ -30,9 +30,9 @@ Rather than a static online résumé, **simonepellegatta.com** turns real engine
   8. **NaoPoint**: Offline LAN 4-module museum robot orchestrator linked to the 5-repo [NaoPoint GitHub Organization](https://github.com/NaoPoint).
   9. **Nomenclatures**: Italian Traditional / IUPAC / Stock inorganic chemistry naming solver.
 - **European Mobility & Passport Map** — Stylized vector map of Europe with chronological animated flight/rail arcs and clickable passport stamps across Italy, Luxembourg, the Netherlands, Greece, Spain, and Finland.
-- **Built-In SimoneOS Terminal (`Ctrl+K` / `Cmd+K`)** — Full keyboard-navigable shell supporting `neofetch`, `projects`, `open <lab>`, `factor <n>`, `theme light|dark|quantum`, `ctf`, `flag`, and `sudo hire simone`.
+- **Built-In SimoneOS Terminal (`Ctrl+K` / `Cmd+K`)** — Keyboard-navigable shell supporting `neofetch`, `projects`, `open <lab>`, `factor <n>`, `traceroute aalto`, `bench` (latency reaction test), `matrix`, `theme light|dark|quantum`, `ctf`, `flag`, and `sudo hire simone`.
 - **Cross-Linked Skill Matrix** — Click any technology to immediately inspect linked projects and launch their labs.
-- **Beyond Code Studio** — 5-language interactive intro switcher (`IT / EN / ES / DE / FR`), a zero-asset **Web Audio API mini piano**, salsa clave beat tapper, and AVIS/ADMO volunteering spotlight.
+- **Beyond Code Studio** — Spoken languages intro switcher (`IT / EN / ES / DE / FR` with CEFR scale), a zero-asset **Web Audio API mini piano** (mouse + computer keyboard `A–K` / `W–U` with *Warm / Bell / Retro* voices), salsa clave beat tapper, and AVIS/ADMO volunteering spotlight.
 - **6 Hidden Easter Eggs** — Trophy tracker with non-spoiler hints, Konami Code secret **Quantum Overdrive** theme, DevTools/HTML-source CTF challenge, and celebratory confetti.
 - **Original CV PDF Viewer & Download** — Embedded original compiled LaTeX CV ([`Simone_Pellegatta_CV.pdf`](./public/Simone_Pellegatta_CV.pdf)) with direct download and new-tab fallback.
 

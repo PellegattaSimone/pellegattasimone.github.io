@@ -876,7 +876,7 @@ export const SPOKEN_LANGUAGES: LanguageItem[] = [
     level: 'A2',
     percent: 26,
     greeting: 'Salut ! Toujours curieux de découvrir de nouveaux systèmes, de nouvelles villes et de nouvelles langues.',
-    funNote: 'Picked up during my Erasmus+ semester in Esch-sur-Alzette, Luxembourg.',
+    funNote: 'Started in middle school and dusted off during my Erasmus+ semester in Esch-sur-Alzette, Luxembourg.',
   },
 ];
 

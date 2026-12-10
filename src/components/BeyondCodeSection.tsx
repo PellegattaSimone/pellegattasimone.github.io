@@ -1,6 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Globe2, HeartHandshake, Music, Play, Volume2 } from 'lucide-react';
+import { Globe2, HeartHandshake, Keyboard, Music, Play, Volume2 } from 'lucide-react';
 import { HOBBIES, SPOKEN_LANGUAGES, VOLUNTEERING } from '../data/profile';
 import { useSite } from '../context/SiteContext';
 
@@ -10,6 +10,8 @@ interface PianoKey {
   isSharp?: boolean;
   keyHint: string;
 }
+
+type SynthVoice = 'piano' | 'bell' | 'retro';
 
 const WHITE_KEYS: PianoKey[] = [
   { note: 'C4', freq: 261.63, keyHint: 'A' },
@@ -30,69 +32,115 @@ const BLACK_KEYS: (PianoKey & { leftPct: number })[] = [
   { note: 'A#4', freq: 466.16, isSharp: true, keyHint: 'U', leftPct: 71.8 },
 ];
 
+const ALL_KEYS: PianoKey[] = [...WHITE_KEYS, ...BLACK_KEYS];
+const KEY_BY_CHAR = new Map(ALL_KEYS.map((k) => [k.keyHint.toLowerCase(), k]));
+
 export const BeyondCodeSection: React.FC = () => {
-  const { unlockEgg } = useSite();
+  const { unlockEgg, terminalOpen, activeProject, cvOpen, eggModalOpen } = useSite();
   const [langIdx, setLangIdx] = useState(0);
   const [activeNote, setActiveNote] = useState<string | null>(null);
   const [notesPlayed, setNotesPlayed] = useState(0);
   const [playingRiff, setPlayingRiff] = useState(false);
+  const [keyboardEnabled, setKeyboardEnabled] = useState(false);
+  const [voice, setVoice] = useState<SynthVoice>('piano');
   const [salsaStep, setSalsaStep] = useState(0);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
 
-  const playTone = (key: PianoKey) => {
-    try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new AudioCtx();
+  const playTone = useCallback(
+    (key: PianoKey) => {
+      try {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        if (!audioCtxRef.current) {
+          audioCtxRef.current = new AudioCtx();
+        }
+        const ctx = audioCtxRef.current;
+        if (ctx.state === 'suspended') {
+          void ctx.resume();
+        }
+
+        const now = ctx.currentTime;
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        if (voice === 'bell') {
+          osc1.type = 'sine';
+          osc2.type = 'sine';
+          osc1.frequency.setValueAtTime(key.freq, now);
+          osc2.frequency.setValueAtTime(key.freq * 3.01, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.2, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.95);
+        } else if (voice === 'retro') {
+          osc1.type = 'square';
+          osc2.type = 'triangle';
+          osc1.frequency.setValueAtTime(key.freq, now);
+          osc2.frequency.setValueAtTime(key.freq * 0.5, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.11, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
+        } else {
+          osc1.type = 'triangle';
+          osc2.type = 'sine';
+          osc1.frequency.setValueAtTime(key.freq, now);
+          osc2.frequency.setValueAtTime(key.freq * 2, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.72);
+        }
+
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(ctx.destination);
+
+        const stopAt = voice === 'bell' ? now + 0.98 : voice === 'retro' ? now + 0.45 : now + 0.75;
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(stopAt);
+        osc2.stop(stopAt);
+      } catch {
+        // Ignore if browser blocks audio
       }
-      const ctx = audioCtxRef.current;
-      if (ctx.state === 'suspended') {
-        void ctx.resume();
+
+      setActiveNote(key.note);
+      window.setTimeout(() => setActiveNote((cur) => (cur === key.note ? null : cur)), 210);
+
+      setNotesPlayed((prev) => {
+        const next = prev + 1;
+        if (next >= 6) {
+          unlockEgg('piano-maestro');
+        }
+        return next;
+      });
+    },
+    [unlockEgg, voice]
+  );
+
+  // Computer keyboard playability (A-K white keys, W/E/T/Y/U black keys)
+  useEffect(() => {
+    if (!keyboardEnabled) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (terminalOpen || activeProject || cvOpen || eggModalOpen) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+      const match = KEY_BY_CHAR.get(e.key.toLowerCase());
+      if (match) {
+        e.preventDefault();
+        playTone(match);
       }
-
-      const now = ctx.currentTime;
-      const osc1 = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const gain = ctx.createGain();
-
-      osc1.type = 'triangle';
-      osc2.type = 'sine';
-      osc1.frequency.setValueAtTime(key.freq, now);
-      osc2.frequency.setValueAtTime(key.freq * 2, now);
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.22, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.72);
-
-      osc1.connect(gain);
-      osc2.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc1.start(now);
-      osc2.start(now);
-      osc1.stop(now + 0.75);
-      osc2.stop(now + 0.75);
-    } catch {
-      // Ignore if browser blocks audio
-    }
-
-    setActiveNote(key.note);
-    window.setTimeout(() => setActiveNote((cur) => (cur === key.note ? null : cur)), 220);
-
-    setNotesPlayed((prev) => {
-      const next = prev + 1;
-      if (next >= 6) {
-        unlockEgg('piano-maestro');
-      }
-      return next;
-    });
-  };
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeProject, cvOpen, eggModalOpen, keyboardEnabled, playTone, terminalOpen]);
 
   const playDemoRiff = () => {
     if (playingRiff) return;
     setPlayingRiff(true);
-    // Warm jazzy C-major / salsa montuno arpeggio
     const sequence = [0, 2, 4, 5, 4, 2, 7, 4];
     sequence.forEach((whiteIdx, step) => {
       window.setTimeout(() => {
@@ -127,7 +175,7 @@ export const BeyondCodeSection: React.FC = () => {
         </div>
 
         <div className="grid lg:grid-cols-12 gap-6">
-          {/* 5-Language Interactive Switcher */}
+          {/* Spoken Languages Switcher */}
           <div className="lg:col-span-6 min-w-0 surface-card rounded-3xl p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 mb-4">
@@ -209,25 +257,67 @@ export const BeyondCodeSection: React.FC = () => {
           {/* Interactive Web Audio Mini Piano */}
           <div className="lg:col-span-6 min-w-0 surface-card rounded-3xl p-6 flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--accent-warm)] font-bold">
                   <Music className="w-4 h-4" />
                   Web Audio Mini Piano
                 </span>
-                <button
-                  type="button"
-                  onClick={playDemoRiff}
-                  disabled={playingRiff}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[var(--accent-warm)] text-white hover:brightness-110 disabled:opacity-60 transition cursor-pointer"
-                >
-                  <Play className="w-3 h-3" />
-                  {playingRiff ? 'Playing…' : 'Play Riff'}
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setKeyboardEnabled((v) => !v)}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold border transition cursor-pointer ${
+                      keyboardEnabled
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/40'
+                        : 'bg-[var(--bg-subtle)] text-[var(--fg-muted)] border-[var(--border)] hover:text-[var(--fg)]'
+                    }`}
+                    title="Enable playing keys with computer keyboard (A–K / W–U)"
+                  >
+                    <Keyboard className="w-3.5 h-3.5" />
+                    {keyboardEnabled ? 'Keys: ON' : 'Keys: OFF'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={playDemoRiff}
+                    disabled={playingRiff}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[var(--accent-warm)] text-white hover:brightness-110 disabled:opacity-60 transition cursor-pointer"
+                  >
+                    <Play className="w-3 h-3" />
+                    {playingRiff ? 'Playing…' : 'Play Riff'}
+                  </button>
+                </div>
               </div>
-              <p className="text-xs text-[var(--fg-muted)] mb-4">
-                Built purely with the Web Audio API (no MP3s!). Tap keys to jam — play 6+ notes to unlock a hidden
-                achievement.
-              </p>
+
+              {/* Synth Voice Selector */}
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <p className="text-xs text-[var(--fg-muted)] m-0">
+                  {keyboardEnabled
+                    ? 'Press A–K (white) & W, E, T, Y, U (black) on your keyboard!'
+                    : 'Pure Web Audio synthesis — click keys or enable Keyboard mode.'}
+                </p>
+                <div className="inline-flex rounded-lg bg-[var(--bg-subtle)] p-0.5 border border-[var(--border)] font-mono text-[10px]">
+                  {(
+                    [
+                      ['piano', 'Warm'],
+                      ['bell', 'Bell'],
+                      ['retro', 'Retro'],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setVoice(id)}
+                      className={`px-2 py-0.5 rounded-md transition cursor-pointer ${
+                        voice === id
+                          ? 'bg-[var(--bg-elevated)] text-[var(--fg)] font-bold shadow-sm'
+                          : 'text-[var(--fg-soft)] hover:text-[var(--fg)]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               {/* Piano Keyboard */}
               <div className="relative h-40 w-full select-none rounded-2xl overflow-hidden border border-[var(--border-strong)] bg-slate-900 p-1.5">
@@ -239,13 +329,18 @@ export const BeyondCodeSection: React.FC = () => {
                         key={k.note}
                         type="button"
                         onClick={() => playTone(k)}
-                        className={`flex-1 h-full rounded-b-lg rounded-t-sm flex flex-col justify-end items-center pb-2 transition-transform cursor-pointer border ${
+                        className={`flex-1 h-full rounded-b-lg rounded-t-sm flex flex-col justify-end items-center pb-2 gap-0.5 transition-transform cursor-pointer border ${
                           isActive
                             ? 'bg-sky-200 border-sky-400 translate-y-[2px]'
                             : 'bg-white hover:bg-slate-50 border-slate-300'
                         }`}
-                        aria-label={`Play note ${k.note}`}
+                        aria-label={`Play note ${k.note} (keyboard ${k.keyHint})`}
                       >
+                        {keyboardEnabled && (
+                          <span className="font-mono text-[9px] px-1 rounded bg-slate-200 text-slate-700 font-bold">
+                            {k.keyHint}
+                          </span>
+                        )}
                         <span className="font-mono text-[10px] font-bold text-slate-600">{k.note}</span>
                       </button>
                     );
@@ -260,13 +355,19 @@ export const BeyondCodeSection: React.FC = () => {
                         type="button"
                         onClick={() => playTone(k)}
                         style={{ left: `${k.leftPct}%` }}
-                        className={`absolute top-0 w-[8.2%] h-[60%] rounded-b-md z-10 transition-transform cursor-pointer border border-slate-950 ${
+                        className={`absolute top-0 w-[8.2%] h-[60%] rounded-b-md z-10 flex items-end justify-center pb-1.5 transition-transform cursor-pointer border border-slate-950 ${
                           isActive
                             ? 'bg-sky-500 translate-y-[2px]'
                             : 'bg-slate-900 hover:bg-slate-800'
                         }`}
-                        aria-label={`Play note ${k.note}`}
-                      />
+                        aria-label={`Play note ${k.note} (keyboard ${k.keyHint})`}
+                      >
+                        {keyboardEnabled && (
+                          <span className="font-mono text-[9px] text-slate-300 font-bold">
+                            {k.keyHint}
+                          </span>
+                        )}
+                      </button>
                     );
                   })}
                 </div>
