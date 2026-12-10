@@ -9,11 +9,19 @@
     <image:image>
       <image:loc>https://simonepellegatta.com/simone.jpg</image:loc>
       <image:title>Simone Pellegatta — Cloud, HPC &amp; Quantum Computing Engineer</image:title>
-      <image:caption>Portrait of Simone Pellegatta, Double M.Sc. student at Politecnico di Milano and Aalto University.</image:caption>
+      <image:caption>Portrait of Simone Pellegatta, Double M.Sc. student at Politecnico di Milano and Aalto University, Co-Founder of Talonis.</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://simonepellegatta.com/og-image.png</image:loc>
-      <image:title>Simone Pellegatta Portfolio Preview</image:title>
+      <image:title>Simone Pellegatta Portfolio Preview (1200x630)</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://simonepellegatta.com/og-image-square.png</image:loc>
+      <image:title>Simone Pellegatta Square Social Card (800x800)</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://simonepellegatta.com/twitter-card.png</image:loc>
+      <image:title>Simone Pellegatta X / Twitter Card (1200x600)</image:title>
     </image:image>
   </url>
   <url>

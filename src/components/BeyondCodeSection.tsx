@@ -121,8 +121,8 @@ export const BeyondCodeSection: React.FC = () => {
             </span>
           </h2>
           <p className="text-[var(--fg-muted)] mt-2 max-w-2xl text-sm sm:text-base">
-            Engineering is my craft, not my entire identity. Switch between my 5 spoken languages, play the built-in
-            synthesizer piano, or tap a salsa clave beat.
+            Engineering is what I study, not everything I do. Switch languages, try the built-in synth piano, or tap a
+            salsa clave beat.
           </p>
         </div>
 
@@ -133,7 +133,7 @@ export const BeyondCodeSection: React.FC = () => {
               <div className="flex items-center justify-between gap-2 mb-4">
                 <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--accent)] font-bold">
                   <Globe2 className="w-4 h-4" />
-                  5 Spoken Languages
+                  Spoken Languages
                 </span>
                 <span className="font-mono text-xs px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] font-bold">
                   CEFR · {currentLang.level}
@@ -148,7 +148,7 @@ export const BeyondCodeSection: React.FC = () => {
                     onClick={() => setLangIdx(idx)}
                     className={`px-3 py-1.5 rounded-xl font-mono text-xs font-semibold border transition cursor-pointer ${
                       idx === langIdx
-                        ? 'bg-[var(--accent)] text-white border-[var(--accent)] shadow-sm'
+                        ? 'bg-[var(--btn-bg)] text-white border-[var(--btn-bg)] shadow-sm'
                         : 'bg-[var(--bg-subtle)] text-[var(--fg-muted)] border-[var(--border)] hover:text-[var(--fg)]'
                     }`}
                   >
@@ -183,8 +183,8 @@ export const BeyondCodeSection: React.FC = () => {
             {/* Animated CEFR Gauge */}
             <div className="mt-5 pt-4 border-t border-[var(--border)]">
               <div className="flex justify-between font-mono text-[11px] text-[var(--fg-soft)] mb-1.5">
-                <span>Proficiency Level</span>
-                <span className="text-[var(--fg)] font-semibold">{currentLang.percent}%</span>
+                <span>CEFR Scale</span>
+                <span className="text-[var(--fg)] font-semibold">{currentLang.level}</span>
               </div>
               <div className="h-2 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
                 <motion.div
@@ -194,6 +194,14 @@ export const BeyondCodeSection: React.FC = () => {
                   className="h-full rounded-full"
                   style={{ background: 'linear-gradient(90deg, var(--accent), var(--accent-2))' }}
                 />
+              </div>
+              <div className="mt-1.5 flex justify-between font-mono text-[9px] text-[var(--fg-soft)] opacity-75">
+                <span>A1</span>
+                <span>A2</span>
+                <span>B1</span>
+                <span>B2</span>
+                <span>C1</span>
+                <span>Native</span>
               </div>
             </div>
           </div>

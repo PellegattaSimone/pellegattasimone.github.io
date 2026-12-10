@@ -45,6 +45,11 @@ jobs:
           test -f dist/llms.txt
           test -f dist/404.html
           test -f dist/og-image.png
+          test -f dist/og-image-square.png
+          test -f dist/twitter-card.png
+          test -f dist/favicon.ico
+          test -f dist/apple-touch-icon.png
+          test -f dist/Simone_Pellegatta_CV.pdf
 
       - name: Setup Pages
         uses: actions/configure-pages@v6

@@ -10,7 +10,6 @@ import { SkillsSection } from './components/SkillsSection';
 import { BeyondCodeSection } from './components/BeyondCodeSection';
 import { ContactFooter } from './components/ContactFooter';
 import { TerminalModal } from './components/TerminalModal';
-import { LocalGuideWidget } from './components/LocalGuideWidget';
 import {
   ConfettiOverlay,
   CvPreviewModal,
@@ -46,7 +45,6 @@ export const App: React.FC = () => {
           <TerminalModal />
           <CvPreviewModal />
           <EasterEggModal />
-          <LocalGuideWidget />
           <ConfettiOverlay />
           <ToastStack />
         </div>

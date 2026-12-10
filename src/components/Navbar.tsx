@@ -202,7 +202,7 @@ export const Navbar: React.FC = () => {
               className="mt-1 flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-[var(--fg)] bg-[var(--bg-subtle)] text-left"
             >
               <FileText className="w-4 h-4 text-[var(--accent)]" />
-              View Printable CV
+              View / Download CV (PDF)
             </button>
           </nav>
         </div>

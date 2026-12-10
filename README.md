@@ -18,22 +18,23 @@ Cloud & Network Infrastructures · High-Performance Computing · Quantum Computi
 
 Rather than a static online résumé, **simonepellegatta.com** turns real engineering work and personal interests into hands-on browser experiences:
 
-- **Interactive Hero & Multiverse Portrait** — Live Milan (`CET/CEST`) & Espoo (`EET/EEST`) dual telemetry clock, pointer-reactive hexagonal constellation canvas, 3D tilt portrait with 5 clickable engineering/hobby persona overlays.
-- **7 Runnable Project Labs** — Launch interactive playgrounds directly inside project deep-dive modals:
-  1. **Movhex**: Dynamic hexagonal grid Dijkstra pathfinder with editable terrain weights & directed air routes.
-  2. **Shor's Algorithm**: Modular exponentiation, Quantum Fourier Transform (QFT) interference spectrum & live semiprime factorization.
-  3. **Mesos**: Distributed MVC simulator with toggleable `TCP Socket :1235` / `Java RMI`, client drops, and crash-snapshot recovery.
-  4. **ASL Sign Recognition**: 32-bit LabVIEW ↔ 64-bit PyTorch pipeline visualizer with real Web Speech synthesis.
-  5. **typed.online**: Live XSS & SQLi sanitization shield tester with CSRF/one-time token checks.
-  6. **NaoPoint**: Offline LAN 4-module museum robot orchestrator (`Controller`, `TvScreen`, `FlaskRequest`, `Hologram`).
-  7. **Nomenclatures**: Italian Traditional / IUPAC / Stock inorganic chemistry naming solver.
+- **Interactive Hero & Editorial Focus Lens** — Live Milan (`CET/CEST`) & Espoo (`EET/EEST`) dual telemetry clock, pointer-reactive hexagonal constellation canvas, and a 5-lens editorial dossier framing an unobstructed studio portrait (*Overview*, *HPC*, *Quantum*, *Security*, *Beyond*).
+- **9 Runnable Project Labs** — Launch interactive playgrounds directly inside project deep-dive modals:
+  1. **Talonis** *(Co-Founder · Early Stage)*: Non-destructive OT security guardrail & EU NIS2 / CRA / IEC 62443 validator.
+  2. **PackrOn** *(Co-Creator · Live App)*: Road-trip route & fuel/toll cost preview linked to the live Next.js + Gemini + Supabase app.
+  3. **Movhex**: Dynamic hexagonal grid Dijkstra pathfinder with editable terrain weights & directed air routes.
+  4. **Shor's Algorithm**: Modular exponentiation, Quantum Fourier Transform (QFT) interference spectrum & live semiprime factorization.
+  5. **Mesos**: Distributed MVC simulator with toggleable `TCP Socket :1235` / `Java RMI`, client drops, and crash-snapshot recovery.
+  6. **ASL Sign Recognition**: 32-bit LabVIEW ↔ 64-bit PyTorch pipeline visualizer with real Web Speech synthesis.
+  7. **typed.online**: Live XSS & SQLi sanitization shield tester with CSRF/one-time token checks.
+  8. **NaoPoint**: Offline LAN 4-module museum robot orchestrator linked to the 5-repo [NaoPoint GitHub Organization](https://github.com/NaoPoint).
+  9. **Nomenclatures**: Italian Traditional / IUPAC / Stock inorganic chemistry naming solver.
 - **European Mobility & Passport Map** — Stylized vector map of Europe with chronological animated flight/rail arcs and clickable passport stamps across Italy, Luxembourg, the Netherlands, Greece, Spain, and Finland.
 - **Built-In SimoneOS Terminal (`Ctrl+K` / `Cmd+K`)** — Full keyboard-navigable shell supporting `neofetch`, `projects`, `open <lab>`, `factor <n>`, `theme light|dark|quantum`, `ctf`, `flag`, and `sudo hire simone`.
 - **Cross-Linked Skill Matrix** — Click any technology to immediately inspect linked projects and launch their labs.
 - **Beyond Code Studio** — 5-language interactive intro switcher (`IT / EN / ES / DE / FR`), a zero-asset **Web Audio API mini piano**, salsa clave beat tapper, and AVIS/ADMO volunteering spotlight.
-- **Offline Local Portfolio Guide** — Instant client-side Q&A assistant requiring zero API keys and zero external tracking.
 - **6 Hidden Easter Eggs** — Trophy tracker with non-spoiler hints, Konami Code secret **Quantum Overdrive** theme, DevTools/HTML-source CTF challenge, and celebratory confetti.
-- **Print-Ready CV Modal** — Dedicated `@media print` stylesheet for one-click PDF export.
+- **Original CV PDF Viewer & Download** — Embedded original compiled LaTeX CV ([`Simone_Pellegatta_CV.pdf`](./public/Simone_Pellegatta_CV.pdf)) with direct download and new-tab fallback.
 
 ---
 
@@ -46,7 +47,7 @@ Rather than a static online résumé, **simonepellegatta.com** turns real engine
   - [`public/sitemap.xml`](./public/sitemap.xml)
   - [`public/robots.txt`](./public/robots.txt)
   - [`public/llms.txt`](./public/llms.txt)
-  - [`public/manifest.webmanifest`](./public/manifest.webmanifest)
+  - Complete platform icon & social image suite: `favicon.ico` (16/32/48), `favicon.svg`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png` (180×180), `android-chrome-192x192.png`, `android-chrome-512x512.png`, `safari-pinned-tab.svg`, `mstile-150x150.png`, `browserconfig.xml`, `og-image.png` (1200×630), `og-image-square.png` (800×800), and `twitter-card.png` (1200×600).
   - [`public/404.html`](./public/404.html) (custom interactive packet-lost 404 page)
   - [`public/CNAME`](./public/CNAME) (`simonepellegatta.com`)
 
@@ -95,7 +96,6 @@ Rather than a static online résumé, **simonepellegatta.com** turns real engine
 │   │   ├── CvAndEggsModals.tsx
 │   │   ├── EuropeJourneyMap.tsx
 │   │   ├── Hero.tsx
-│   │   ├── LocalGuideWidget.tsx
 │   │   ├── Navbar.tsx
 │   │   ├── ProjectsSection.tsx
 │   │   ├── SkillsSection.tsx

@@ -71,7 +71,7 @@ export const EuropeJourneyMap: React.FC = () => {
             </h2>
             <p className="text-[var(--fg-muted)] mt-2 max-w-2xl text-sm sm:text-base">
               Click any European beacon or play the chronological route to trace my journey from Oggiono &amp; Milan
-              through Luxembourg, Pisa, Delft, Patras, Spain, and up to Helsinki/Espoo.
+              through Mallorca, Luxembourg, Pisa, Delft, Patras, and up to Helsinki/Espoo.
             </p>
           </div>
 
@@ -124,6 +124,8 @@ export const EuropeJourneyMap: React.FC = () => {
                 >
                   {/* Iberia + France + Benelux + Germany + Central/Eastern Europe */}
                   <path d="M 148 415 L 185 398 L 245 405 L 265 385 L 242 355 L 210 330 L 228 302 L 268 286 L 296 244 L 326 232 L 352 216 L 395 218 L 448 228 L 512 222 L 560 250 L 580 315 L 550 368 L 518 386 L 478 394 L 440 375 L 402 365 L 368 358 L 336 376 L 302 384 L 270 402 L 258 440 L 222 478 L 170 486 L 146 462 Z" />
+                  {/* Balearic Islands (Mallorca) */}
+                  <path d="M 277 446 L 292 442 L 295 454 L 281 458 Z" />
                   {/* Italy Peninsula + Sicily */}
                   <path d="M 352 362 L 388 358 L 412 378 L 434 408 L 462 442 L 486 458 L 474 476 L 456 468 L 446 488 L 432 486 L 424 452 L 396 420 L 374 396 L 354 378 Z" />
                   <path d="M 412 496 L 442 496 L 436 516 L 408 510 Z" />
@@ -213,17 +215,17 @@ export const EuropeJourneyMap: React.FC = () => {
                         strokeWidth={isActive ? 2.5 : 2}
                       />
                       {/* Smart Label placement so overlapping Northern Italy pins stay super clean */}
-                      {(isActive || isKeyHub || stop.id === 'luxembourg' || stop.id === 'delft' || stop.id === 'patras' || stop.id === 'spain') && (
+                      {(isActive || isKeyHub || stop.id === 'luxembourg' || stop.id === 'delft' || stop.id === 'patras' || stop.id === 'mallorca') && (
                         <g
                           transform={`translate(${
-                            stop.id === 'spain' || stop.id === 'delft' || stop.id === 'genoa'
+                            stop.id === 'mallorca' || stop.id === 'delft' || stop.id === 'genoa'
                               ? -14
                               : 12
                           }, ${stop.id === 'milan' ? -10 : stop.id === 'oggiono' ? -14 : 4})`}
                         >
                           <text
                             textAnchor={
-                              stop.id === 'spain' || stop.id === 'delft' || stop.id === 'genoa'
+                              stop.id === 'mallorca' || stop.id === 'delft' || stop.id === 'genoa'
                                 ? 'end'
                                 : 'start'
                             }
@@ -232,7 +234,7 @@ export const EuropeJourneyMap: React.FC = () => {
                             fontWeight={isActive ? '700' : '600'}
                             fontFamily="Space Grotesk, sans-serif"
                           >
-                            {stop.city.split(' ')[0]}
+                            {stop.id === 'mallorca' ? 'Mallorca' : stop.city.split(' ')[0]}
                           </text>
                         </g>
                       )}
@@ -258,7 +260,7 @@ export const EuropeJourneyMap: React.FC = () => {
                       : 'bg-[var(--bg-subtle)] text-[var(--fg-muted)] border-[var(--border)] hover:text-[var(--fg)]'
                   }`}
                 >
-                  {stop.countryCode} · {stop.city.split(' ')[0]}
+                  {stop.countryCode} · {stop.id === 'mallorca' ? 'Mallorca' : stop.city.split(' ')[0]}
                 </button>
               ))}
             </div>

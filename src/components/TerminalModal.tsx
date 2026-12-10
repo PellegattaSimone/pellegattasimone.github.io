@@ -93,12 +93,12 @@ export const TerminalModal: React.FC = () => {
               '  whoami              Profile summary',
               '  neofetch            System & academic telemetry',
               '  projects / ls       List projects & interactive labs',
-              '  open <id>           Launch a project lab (movhex, shor, mesos, asl, typed, naopoint)',
+              '  open <id>           Launch a project lab (talonis, packron, movhex, shor, mesos, asl, typed, naopoint)',
               '  factor <n>          Run fast factorization on integer n',
               '  awards              List honors & competitions',
               '  languages           Show spoken languages (CEFR)',
               '  theme <mode>        Switch theme: light | dark | quantum',
-              '  cv                  Open printable CV modal',
+              '  cv                  Open original CV PDF viewer',
               '  ctf                 View hidden Capture-The-Flag challenge',
               '  flag <SP{...}>      Submit a CTF flag',
               '  sudo hire simone    Try root access',
@@ -112,7 +112,7 @@ export const TerminalModal: React.FC = () => {
         pushLines([
           {
             kind: 'output',
-            text: `${PROFILE.name} — Double M.Sc. in Cloud & Network Infrastructures and HPC (Politecnico di Milano & Aalto University, 28DIGITAL Excellence Scholar). B.Sc. 110/110.`,
+            text: `${PROFILE.name} — Double M.Sc. student in Cloud & Network Infrastructures and HPC (Politecnico di Milano & Aalto University), Co-Founder @ Talonis.`,
           },
         ]);
         break;
@@ -124,13 +124,12 @@ export const TerminalModal: React.FC = () => {
             text: [
               '    _____ ____     simone@simonepellegatta.com',
               '   / ___// __ \\    ---------------------------',
-              '   \\__ \\/ /_/ /    Degree:   Double M.Sc. Cloud & HPC',
-              '  ___/ / ____/     Schools:  PoliMi (IT) × Aalto (FI)',
-              ' /____/_/          B.Sc.:    110/110 (Engineering of Computing Systems)',
-              '                   Award:    28DIGITAL Excellence Scholarship',
-              '                   Stack:    C, C++, Python, Java, PHP, MATLAB, Docker',
-              '                   Contests: SWERC 2025 · Reply CTF · NAO Finals',
-              '                   Spoken:   IT (Native), EN (C1), ES (B2), DE (B1), FR (A2)',
+              '   \\__ \\/ /_/ /    Degree:    Double M.Sc. Cloud & HPC',
+              '  ___/ / ____/     Schools:   PoliMi (IT) × Aalto (FI)',
+              ' /____/_/          Venture:   Co-Founder @ Talonis (OT Security)',
+              '                   Stack:     C, C++, Python, Java, TS, PHP, MATLAB',
+              '                   Interests: HPC, Quantum, Distributed Systems, CTF',
+              '                   Spoken:    IT, EN (C1), ES (B2), DE (B1), FR (A2)',
             ].join('\n'),
           },
         ]);
@@ -260,16 +259,16 @@ export const TerminalModal: React.FC = () => {
             {
               kind: 'accent',
               text: [
-                '[sudo] password for recruiter: ********',
-                'Authenticating talent… OK (110/110 verified)',
-                'Provisioning HPC cluster + espresso machine… DONE',
-                `Contact ready -> ${PROFILE.email} | ${PROFILE.linkedin}`,
+                '[sudo] password for visitor: ********',
+                'Checking espresso machine… READY',
+                'Checking git status… working tree clean',
+                `Always happy to chat -> ${PROFILE.email} | ${PROFILE.linkedin}`,
               ].join('\n'),
             },
           ]);
           unlockEgg('root-hire');
         } else {
-          pushLines([{ kind: 'output', text: 'simone is not in the sudoers file. Try `sudo hire simone` 😉' }]);
+          pushLines([{ kind: 'output', text: 'visitor is not in the sudoers file. Try `sudo hire simone` 😉' }]);
         }
         break;
 

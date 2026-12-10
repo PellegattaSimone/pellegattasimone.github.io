@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Cpu,
+  ExternalLink,
+  Lock,
+  MapPin,
   Play,
   Radio,
   RotateCcw,
@@ -1054,6 +1057,253 @@ export const NomenclaturesLab: React.FC = () => {
           <div className="font-mono text-[10px] uppercase text-[var(--fg-soft)]">Stock</div>
           <div className="font-semibold text-sm text-[var(--fg)] mt-1">{current.stock}</div>
         </div>
+      </div>
+    </div>
+  );
+};
+
+/* =========================================================================
+   8. TALONIS — NON-DESTRUCTIVE OT GUARDRAIL & COMPLIANCE INSPECTOR
+   ========================================================================= */
+
+const OT_PROFILES = [
+  {
+    id: 'modbus',
+    protocol: 'Modbus TCP (Port 502)',
+    asset: 'Substation PLC-04 · Read-Only Mirror',
+    mitre: 'MITRE ATT&CK ICS · T0855 (Unauthorized Command Message)',
+    controls: ['NIS2 Art. 21 (D.Lgs. 138/2024)', 'IEC 62443-3-3 SR 3.1', 'EU CRA Annex I'],
+    finding: 'Unauthenticated coil-write path reachable from IT maintenance VLAN — validated passively without touching live PLC.',
+  },
+  {
+    id: 'iec61850',
+    protocol: 'IEC 61850 (MMS / GOOSE)',
+    asset: 'Energy Grid Protection Relay · FAT/SAT Bench',
+    mitre: 'MITRE ATT&CK ICS · T0830 (Adversary-in-the-Middle)',
+    controls: ['NIS2 Supply-Chain Audit', 'IEC 62443-4-2 CR 4.1', 'IEC 62351 Auth'],
+    finding: 'Unsigned GOOSE frame multicast window verified inside isolated FAT/SAT staging rack under deterministic scope lock.',
+  },
+  {
+    id: 'iec104',
+    protocol: 'IEC 60870-5-104 (Port 2404)',
+    asset: 'SCADA RTU Telemetry Gateway',
+    mitre: 'MITRE ATT&CK ICS · T0869 (Standard Application Layer Protocol)',
+    controls: ['NIS2 Incident Readiness', 'IEC 62443-3-3 SR 5.1', 'EU CRA Reporting'],
+    finding: 'Cleartext SCADA telemetry segment flagged for TLS wrapper & unidirectional zone segmentation.',
+  },
+];
+
+export const TalonisLab: React.FC = () => {
+  const [protoIdx, setProtoIdx] = useState(0);
+  const [killSwitchArmed, setKillSwitchArmed] = useState(true);
+  const profile = OT_PROFILES[protoIdx];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5">
+          {OT_PROFILES.map((p, i) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setProtoIdx(i)}
+              className={`px-2.5 py-1 rounded-lg font-mono text-xs border transition cursor-pointer ${
+                i === protoIdx
+                  ? 'bg-[var(--btn-bg)] text-white border-[var(--btn-bg)] font-semibold'
+                  : 'bg-[var(--bg-subtle)] text-[var(--fg-muted)] border-[var(--border)] hover:text-[var(--fg)]'
+              }`}
+            >
+              {p.protocol.split(' (')[0]}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setKillSwitchArmed((v) => !v)}
+          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-mono text-[11px] font-bold border cursor-pointer ${
+            killSwitchArmed
+              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/35'
+              : 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/40'
+          }`}
+        >
+          <Lock className="w-3 h-3" />
+          {killSwitchArmed ? 'SAFE GUARDRAILS: ARMED' : 'KILL-SWITCH TRIGGERED (HALTED)'}
+        </button>
+      </div>
+
+      {/* Guardrail Status Pills */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[10px]">
+        {[
+          { label: 'Execution', value: '100% On-Prem' },
+          { label: 'Telemetry', value: 'Zero Outbound' },
+          { label: 'Mode', value: 'Passive / FAT-SAT' },
+          { label: 'AI Boundary', value: 'Deterministic Gate' },
+        ].map((g) => (
+          <div
+            key={g.label}
+            className="p-2.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)]"
+          >
+            <div className="text-[var(--fg-soft)] uppercase">{g.label}</div>
+            <div className="font-bold text-[var(--fg)] mt-0.5">{g.value}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="rounded-xl bg-[var(--bg-code)] text-slate-200 p-4 font-mono text-xs space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span className="text-sky-300 font-bold">{profile.protocol}</span>
+          <span className="text-slate-400">{profile.asset}</span>
+        </div>
+        {killSwitchArmed ? (
+          <>
+            <div className="text-amber-300 text-[11px]">{profile.mitre}</div>
+            <p className="text-slate-300 font-sans text-xs leading-relaxed m-0">{profile.finding}</p>
+            <div className="pt-2 border-t border-slate-800 flex flex-wrap gap-1.5">
+              {profile.controls.map((c) => (
+                <span
+                  key={c}
+                  className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px]"
+                >
+                  ✓ {c}
+                </span>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="text-rose-300 text-xs m-0">
+            [HALT] Deterministic non-AI kill-switch engaged — all active probes immediately terminated before leaving the safety boundary.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/* =========================================================================
+   9. PACKRON — MINI ROAD-TRIP ROUTE & COST PREVIEW
+   ========================================================================= */
+
+const PACKRON_ROUTES = [
+  {
+    id: 'alps',
+    name: 'Milan → Lake Como → St. Moritz',
+    km: 192,
+    tollsEur: 14,
+    stops: ['Milano', 'Varenna (Lake Como)', 'Chiavenna', 'Maloja Pass', 'St. Moritz'],
+  },
+  {
+    id: 'liguria',
+    name: 'Milan → Genoa → Cinque Terre',
+    km: 245,
+    tollsEur: 22,
+    stops: ['Milano', 'Genova Porto Antico', 'Camogli', 'Monterosso al Mare'],
+  },
+  {
+    id: 'nordic',
+    name: 'Espoo → Fiskars → Turku',
+    km: 168,
+    tollsEur: 0,
+    stops: ['Aalto Campus (Espoo)', 'Fiskars Village', 'Salo', 'Turku Castle'],
+  },
+];
+
+export const PackrOnLab: React.FC = () => {
+  const [routeIdx, setRouteIdx] = useState(0);
+  const [consumption, setConsumption] = useState(6.2); // L / 100 km
+  const [fuelPrice, setFuelPrice] = useState(1.82); // EUR / L
+
+  const route = PACKRON_ROUTES[routeIdx];
+  const liters = (route.km / 100) * consumption;
+  const fuelCost = liters * fuelPrice;
+  const totalEur = fuelCost + route.tollsEur;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-1.5">
+        {PACKRON_ROUTES.map((r, i) => (
+          <button
+            key={r.id}
+            type="button"
+            onClick={() => setRouteIdx(i)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+              i === routeIdx
+                ? 'bg-[var(--btn-bg)] text-white border-[var(--btn-bg)]'
+                : 'bg-[var(--bg-subtle)] text-[var(--fg-muted)] border-[var(--border)] hover:text-[var(--fg)]'
+            }`}
+          >
+            {r.name}
+          </button>
+        ))}
+      </div>
+
+      {/* Stops chain */}
+      <div className="flex flex-wrap items-center gap-1.5 p-3 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)]">
+        {route.stops.map((stop, idx) => (
+          <React.Fragment key={stop}>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] text-xs font-medium text-[var(--fg)]">
+              <MapPin className="w-3 h-3 text-[var(--accent)]" />
+              {stop}
+            </span>
+            {idx < route.stops.length - 1 && (
+              <span className="font-mono text-xs text-[var(--fg-soft)]">→</span>
+            )}
+          </React.Fragment>
+        ))}
+      </div>
+
+      <div className="grid sm:grid-cols-3 gap-3 items-center">
+        <label className="p-3 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] text-xs space-y-1">
+          <span className="block font-mono text-[10px] uppercase text-[var(--fg-soft)]">
+            Consumption (L/100km): <strong className="text-[var(--fg)]">{consumption.toFixed(1)}</strong>
+          </span>
+          <input
+            type="range"
+            min="3.5"
+            max="12"
+            step="0.1"
+            value={consumption}
+            onChange={(e) => setConsumption(Number(e.target.value))}
+            className="w-full accent-[var(--accent)]"
+          />
+        </label>
+
+        <label className="p-3 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] text-xs space-y-1">
+          <span className="block font-mono text-[10px] uppercase text-[var(--fg-soft)]">
+            Fuel (€/L): <strong className="text-[var(--fg)]">€{fuelPrice.toFixed(2)}</strong>
+          </span>
+          <input
+            type="range"
+            min="1.3"
+            max="2.4"
+            step="0.02"
+            value={fuelPrice}
+            onChange={(e) => setFuelPrice(Number(e.target.value))}
+            className="w-full accent-[var(--accent)]"
+          />
+        </label>
+
+        <div className="p-3 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/35 font-mono">
+          <div className="text-[10px] uppercase text-[var(--fg-soft)]">
+            {route.km} km · Tolls €{route.tollsEur}
+          </div>
+          <div className="text-lg font-bold text-[var(--accent)] mt-0.5">
+            ≈ €{totalEur.toFixed(2)}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 text-xs text-[var(--fg-muted)]">
+        <span>Want full Gemini AI itinerary editing, Leaflet maps &amp; PDF export?</span>
+        <a
+          href="https://packron.vercel.app/en"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline shrink-0"
+        >
+          Try PackrOn live
+          <ExternalLink className="w-3.5 h-3.5" />
+        </a>
       </div>
     </div>
   );

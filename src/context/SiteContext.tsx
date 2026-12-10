@@ -25,8 +25,6 @@ interface SiteContextValue {
   setCvOpen: (open: boolean) => void;
   eggModalOpen: boolean;
   setEggModalOpen: (open: boolean) => void;
-  guideOpen: boolean;
-  setGuideOpen: (open: boolean) => void;
   activeProject: ProjectItem | null;
   setActiveProject: (project: ProjectItem | null) => void;
   triggerConfetti: () => void;
@@ -74,7 +72,6 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [cvOpen, setCvOpen] = useState(false);
   const [eggModalOpen, setEggModalOpen] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const [confettiBurstId, setConfettiBurstId] = useState(0);
 
@@ -172,7 +169,6 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
         else if (terminalOpen) setTerminalOpen(false);
         else if (cvOpen) setCvOpen(false);
         else if (eggModalOpen) setEggModalOpen(false);
-        else if (guideOpen) setGuideOpen(false);
         return;
       }
 
@@ -195,7 +191,7 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeProject, cvOpen, eggModalOpen, guideOpen, setTheme, terminalOpen, unlockEgg]);
+  }, [activeProject, cvOpen, eggModalOpen, setTheme, terminalOpen, unlockEgg]);
 
   const value = useMemo<SiteContextValue>(
     () => ({
@@ -213,8 +209,6 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setCvOpen,
       eggModalOpen,
       setEggModalOpen,
-      guideOpen,
-      setGuideOpen,
       activeProject,
       setActiveProject,
       triggerConfetti,
@@ -231,7 +225,6 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
       terminalOpen,
       cvOpen,
       eggModalOpen,
-      guideOpen,
       activeProject,
       triggerConfetti,
       confettiBurstId,

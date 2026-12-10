@@ -2,55 +2,93 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDownRight,
+  ArrowUpRight,
   Check,
   Clock,
   Copy,
-  FileText,
+  Download,
   Mail,
-  Sparkles,
   Terminal,
 } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons';
-import { PROFILE } from '../data/profile';
+import { PROFILE, PROJECTS } from '../data/profile';
 import { useSite } from '../context/SiteContext';
 
-type PersonaMode = 'classic' | 'hpc' | 'quantum' | 'ctf' | 'maestro';
+type LensId = 'profile' | 'hpc' | 'quantum' | 'security' | 'human';
 
-const PERSONAS: {
-  id: PersonaMode;
+interface FocusLens {
+  id: LensId;
+  code: string;
   label: string;
-  chip: string;
-  caption: string;
-}[] = [
+  headline: string;
+  detail: string;
+  accentHex: string;
+  imgFilter: string;
+  ctaLabel: string;
+  actionType: 'section' | 'project';
+  target: string;
+}
+
+const FOCUS_LENSES: FocusLens[] = [
   {
-    id: 'classic',
-    label: 'Engineer',
-    chip: '01 · POLIMI × AALTO',
-    caption: 'Click photo to cycle personas',
+    id: 'profile',
+    code: '01',
+    label: 'Overview',
+    headline: 'Politecnico di Milano × Aalto',
+    detail: 'Double M.Sc. in Cloud & Network Infrastructures and HPC',
+    accentHex: '#2563EB',
+    imgFilter: 'brightness(1) contrast(1.02)',
+    ctaLabel: 'European Map',
+    actionType: 'section',
+    target: 'journey',
   },
   {
     id: 'hpc',
-    label: 'HPC Telemetry',
-    chip: '02 · L1 CACHE 99.4%',
-    caption: 'Memory-aligned hex routing & parallel throughput',
+    code: '02',
+    label: 'HPC',
+    headline: 'Bare-Metal Systems & Routing',
+    detail: 'C / C++ memory-aligned engines · Distributed Java MVC · SWERC ICPC',
+    accentHex: '#0284C7',
+    imgFilter: 'contrast(1.06) saturate(0.92)',
+    ctaLabel: 'Open Movhex Lab',
+    actionType: 'project',
+    target: 'movhex',
   },
   {
     id: 'quantum',
-    label: 'Quantum |ψ⟩',
-    chip: '03 · |ψ⟩ = α|0⟩ + β|1⟩',
-    caption: 'Superposition active — Shor’s period-finding ready',
+    code: '03',
+    label: 'Quantum',
+    headline: 'Order-Finding & Complexity',
+    detail: 'Shor’s algorithm study · QFT phase estimation · MATLAB & Python',
+    accentHex: '#0891B2',
+    imgFilter: 'contrast(1.04) saturate(0.95)',
+    ctaLabel: 'Open Shor Lab',
+    actionType: 'project',
+    target: 'shor',
   },
   {
-    id: 'ctf',
-    label: 'CTF Mode',
-    chip: '04 · FLAG_HUNTER',
-    caption: 'Reply Cybersecurity Challenge · XSS/SQLi hardened',
+    id: 'security',
+    code: '04',
+    label: 'Security',
+    headline: 'Co-Founder @ Talonis · CTFs',
+    detail: 'Non-destructive OT validation (NIS2 / IEC 62443) · Reply CTF winner',
+    accentHex: '#E11D48',
+    imgFilter: 'contrast(1.08) saturate(0.84)',
+    ctaLabel: 'Inspect Talonis',
+    actionType: 'project',
+    target: 'talonis',
   },
   {
-    id: 'maestro',
-    label: 'Beyond Code',
-    chip: '05 · SALSA & PIANO',
-    caption: '1-2-3, 5-6-7 rhythm + Lake Como mountain hairpins',
+    id: 'human',
+    code: '05',
+    label: 'Beyond',
+    headline: '5 Languages, Piano & Travel',
+    detail: 'IT / EN / ES / DE / FR · Salsa & Bachata · Motorcycles · AVIS & ADMO',
+    accentHex: '#D97706',
+    imgFilter: 'sepia(0.11) saturate(1.06) contrast(1.02)',
+    ctaLabel: 'Beyond Code',
+    actionType: 'section',
+    target: 'beyond',
   },
 ];
 
@@ -69,11 +107,11 @@ function formatCityTime(timeZone: string): string {
 }
 
 export const Hero: React.FC = () => {
-  const { setTerminalOpen, setCvOpen, pushToast, unlockEgg, theme } = useSite();
+  const { setTerminalOpen, setActiveProject, pushToast, unlockEgg, theme } = useSite();
   const [roleIdx, setRoleIdx] = useState(0);
   const [copied, setCopied] = useState(false);
-  const [personaIdx, setPersonaIdx] = useState(0);
-  const [visitedPersonas, setVisitedPersonas] = useState<number[]>([0]);
+  const [lensIdx, setLensIdx] = useState(0);
+  const [visitedLenses, setVisitedLenses] = useState<number[]>([0]);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [clocks, setClocks] = useState(() => ({
     milan: formatCityTime('Europe/Rome'),
@@ -83,7 +121,6 @@ export const Hero: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pointerRef = useRef({ x: -1000, y: -1000 });
 
-  // Rotating role title
   useEffect(() => {
     const id = window.setInterval(() => {
       setRoleIdx((i) => (i + 1) % PROFILE.rotatingRoles.length);
@@ -91,7 +128,6 @@ export const Hero: React.FC = () => {
     return () => window.clearInterval(id);
   }, []);
 
-  // Dual live Milan + Espoo clock
   useEffect(() => {
     const id = window.setInterval(() => {
       setClocks({
@@ -102,7 +138,6 @@ export const Hero: React.FC = () => {
     return () => window.clearInterval(id);
   }, []);
 
-  // Subtle interactive hexagonal constellation canvas
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -198,26 +233,34 @@ export const Hero: React.FC = () => {
     }
   };
 
-  const handleCyclePersona = () => {
-    const next = (personaIdx + 1) % PERSONAS.length;
-    setPersonaIdx(next);
-    setVisitedPersonas((prev) => {
-      const updated = prev.includes(next) ? prev : [...prev, next];
-      if (updated.length === PERSONAS.length) {
+  const selectLens = (idx: number) => {
+    setLensIdx(idx);
+    setVisitedLenses((prev) => {
+      const updated = prev.includes(idx) ? prev : [...prev, idx];
+      if (updated.length === FOCUS_LENSES.length) {
         unlockEgg('portrait-vibe');
       }
       return updated;
     });
   };
 
+  const handleLensCta = (lens: FocusLens) => {
+    if (lens.actionType === 'project') {
+      const proj = PROJECTS.find((p) => p.id === lens.target);
+      if (proj) setActiveProject(proj);
+    } else {
+      document.getElementById(lens.target)?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   const handlePortraitMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -y * 12, ry: x * 12 });
+    setTilt({ rx: -y * 8, ry: x * 8 });
   };
 
-  const currentPersona = PERSONAS[personaIdx];
+  const activeLens = FOCUS_LENSES[lensIdx];
 
   return (
     <section
@@ -231,14 +274,12 @@ export const Hero: React.FC = () => {
         pointerRef.current = { x: -1000, y: -1000 };
       }}
     >
-      {/* Interactive Hex Canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 w-full h-full opacity-90"
       />
 
-      {/* Soft ambient gradient glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 right-0 w-[34rem] h-[34rem] rounded-full blur-3xl opacity-20"
@@ -258,7 +299,7 @@ export const Hero: React.FC = () => {
               <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
             </span>
-            28DIGITAL Excellence Scholar
+            Milan, IT ↔ Espoo, FI
           </span>
           <span className="hidden sm:inline text-[var(--border-strong)]">|</span>
           <span className="inline-flex items-center gap-1.5 text-[var(--fg-muted)]">
@@ -339,14 +380,14 @@ export const Hero: React.FC = () => {
                 Launch Shell
               </button>
 
-              <button
-                type="button"
-                onClick={() => setCvOpen(true)}
+              <a
+                href={PROFILE.cvUrl}
+                download={PROFILE.cvFilename}
                 className="inline-flex items-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm bg-[var(--bg-subtle)] text-[var(--fg)] border border-[var(--border)] hover:border-[var(--border-strong)] transition cursor-pointer"
               >
-                <FileText className="w-4 h-4 text-[var(--accent-warm)]" />
-                View CV
-              </button>
+                <Download className="w-4 h-4 text-[var(--accent-warm)]" />
+                Download CV
+              </a>
             </motion.div>
 
             {/* Social + Quick Copy Row */}
@@ -381,7 +422,7 @@ export const Hero: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Interactive Portrait Column */}
+          {/* Right Editorial Focus-Lens Dossier Card */}
           <motion.div
             initial={{ opacity: 0.94, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -389,206 +430,165 @@ export const Hero: React.FC = () => {
             className="lg:col-span-5 min-w-0 flex flex-col items-center"
           >
             <div
-              className="relative w-full max-w-[360px]"
-              style={{ perspective: '900px' }}
+              className="relative w-full max-w-[376px]"
+              style={{ perspective: '1000px' }}
               onMouseMove={handlePortraitMove}
               onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
             >
-              {/* Decorative Blueprint Corner Brackets */}
+              {/* Crisp precision framing accent */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-3 rounded-3xl border border-dashed border-[var(--border-strong)] opacity-60"
+                className="pointer-events-none absolute -inset-2.5 rounded-[26px] border border-dashed transition-colors duration-500 opacity-55"
+                style={{ borderColor: activeLens.accentHex }}
               />
 
-              <motion.button
-                type="button"
-                onClick={handleCyclePersona}
+              <motion.div
                 animate={{ rotateX: tilt.rx, rotateY: tilt.ry }}
-                transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-                className="group relative block w-full text-left rounded-2xl overflow-hidden surface-card focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
-                aria-label={`Interactive portrait of Simone Pellegatta — current mode: ${currentPersona.label}. Click to cycle personas.`}
+                transition={{ type: 'spring', stiffness: 240, damping: 24 }}
+                className="relative rounded-2xl overflow-hidden surface-card"
               >
-                <div className="relative aspect-square w-full overflow-hidden bg-[var(--bg-subtle)]">
+                {/* Top dynamic hairline bar */}
+                <div
+                  className="h-1 w-full transition-colors duration-500"
+                  style={{ backgroundColor: activeLens.accentHex }}
+                />
+
+                {/* Unobstructed Studio Portrait (Click to cycle focus lens) */}
+                <button
+                  type="button"
+                  onClick={() => selectLens((lensIdx + 1) % FOCUS_LENSES.length)}
+                  className="group relative block w-full aspect-square overflow-hidden bg-[var(--bg-subtle)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  aria-label={`Portrait of Simone Pellegatta — focus lens: ${activeLens.label}. Click to cycle focus lenses.`}
+                >
                   <img
                     src="/simone.jpg"
                     alt="Simone Pellegatta"
                     width={460}
                     height={460}
                     fetchPriority="high"
-                    className={`w-full h-full object-cover transition-all duration-500 ${
-                      currentPersona.id === 'ctf'
-                        ? 'contrast-115 saturate-90'
-                        : currentPersona.id === 'quantum'
-                          ? 'saturate-125'
-                          : 'group-hover:scale-[1.02]'
-                    }`}
+                    style={{ filter: activeLens.imgFilter }}
+                    className="w-full h-full object-cover transition-all duration-500 group-hover:scale-[1.015]"
                   />
 
-                  {/* Dynamic Persona Overlays */}
-                  <AnimatePresence mode="wait">
-                    {currentPersona.id === 'hpc' && (
-                      <motion.div
-                        key="hpc-overlay"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-blue-950/50 via-transparent to-cyan-500/20 p-4 flex flex-col justify-between font-mono text-[11px] text-cyan-200"
-                      >
-                        <div className="flex justify-between">
-                          <span className="px-2 py-0.5 rounded bg-slate-950/75 border border-cyan-400/40">
-                            SIMD AVX-512
-                          </span>
-                          <span className="px-2 py-0.5 rounded bg-slate-950/75 border border-cyan-400/40">
-                            1.42 ms / path
-                          </span>
-                        </div>
-                        <div className="self-end px-2 py-0.5 rounded bg-slate-950/80 border border-cyan-400/40">
-                          THREADS: 64 · MEM: CONTIGUOUS
-                        </div>
-                      </motion.div>
-                    )}
+                  {/* Subtle Optical Corner Registration Ticks (perimeter only, face always 100% clean) */}
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-3">
+                    <span
+                      className="absolute top-0 left-0 w-3.5 h-3.5 border-t-2 border-l-2 transition-colors duration-500 opacity-75"
+                      style={{ borderColor: activeLens.accentHex }}
+                    />
+                    <span
+                      className="absolute top-0 right-0 w-3.5 h-3.5 border-t-2 border-r-2 transition-colors duration-500 opacity-75"
+                      style={{ borderColor: activeLens.accentHex }}
+                    />
+                    <span
+                      className="absolute bottom-0 left-0 w-3.5 h-3.5 border-b-2 border-l-2 transition-colors duration-500 opacity-75"
+                      style={{ borderColor: activeLens.accentHex }}
+                    />
+                    <span
+                      className="absolute bottom-0 right-0 w-3.5 h-3.5 border-b-2 border-r-2 transition-colors duration-500 opacity-75"
+                      style={{ borderColor: activeLens.accentHex }}
+                    />
+                  </div>
 
-                    {currentPersona.id === 'quantum' && (
-                      <motion.div
-                        key="quantum-overlay"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-teal-950/45 via-transparent to-cyan-400/20 flex items-center justify-center"
-                      >
-                        <svg viewBox="0 0 200 200" className="w-[92%] h-[92%] opacity-80">
-                          <ellipse
-                            cx="100"
-                            cy="100"
-                            rx="86"
-                            ry="34"
-                            fill="none"
-                            stroke="#2dd4bf"
-                            strokeWidth="1.5"
-                            strokeDasharray="6 4"
-                            transform="rotate(-24 100 100)"
-                          />
-                          <ellipse
-                            cx="100"
-                            cy="100"
-                            rx="86"
-                            ry="34"
-                            fill="none"
-                            stroke="#38bdf8"
-                            strokeWidth="1.5"
-                            strokeDasharray="4 4"
-                            transform="rotate(28 100 100)"
-                          />
-                          <circle cx="172" cy="70" r="4.5" fill="#fb923c" />
-                          <circle cx="28" cy="128" r="4.5" fill="#2dd4bf" />
-                        </svg>
-                      </motion.div>
-                    )}
+                  {/* Subtle top-left editorial index pill */}
+                  <div className="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-md text-white font-mono text-[10px] font-semibold tracking-wider border border-white/15 flex items-center gap-1.5">
+                    <span
+                      className="h-1.5 w-1.5 rounded-full transition-colors duration-300"
+                      style={{ backgroundColor: activeLens.accentHex }}
+                    />
+                    LENS {activeLens.code} · {activeLens.label.toUpperCase()}
+                  </div>
+                </button>
 
-                    {currentPersona.id === 'ctf' && (
-                      <motion.div
-                        key="ctf-overlay"
-                        initial={{ opacity: 0, y: -12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 10 }}
-                        className="pointer-events-none absolute inset-0"
-                      >
-                        {/* Crisp pixel-art sunglasses positioned right over the eyes */}
-                        <svg
-                          viewBox="0 0 200 200"
-                          className="w-full h-full"
-                          aria-hidden="true"
+                {/* Editorial Dossier Panel */}
+                <div className="p-4 bg-[var(--bg-elevated)] space-y-3">
+                  {/* Minimal Focus Lens Tabs */}
+                  <div
+                    role="tablist"
+                    aria-label="Focus dimensions"
+                    className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)]"
+                  >
+                    {FOCUS_LENSES.map((lens, idx) => {
+                      const isSelected = idx === lensIdx;
+                      return (
+                        <button
+                          key={lens.id}
+                          role="tab"
+                          aria-selected={isSelected}
+                          type="button"
+                          onClick={() => selectLens(idx)}
+                          className={`py-1.5 px-1 rounded-lg font-mono text-[10px] font-semibold transition cursor-pointer truncate ${
+                            isSelected
+                              ? 'bg-[var(--bg-elevated)] text-[var(--fg)] shadow-sm border border-[var(--border-strong)]'
+                              : 'text-[var(--fg-soft)] hover:text-[var(--fg)]'
+                          }`}
                         >
-                          <g transform="translate(56, 78)">
-                            <rect x="0" y="0" width="88" height="7" fill="#090d16" />
-                            <rect x="8" y="7" width="32" height="14" fill="#090d16" />
-                            <rect x="48" y="7" width="32" height="14" fill="#090d16" />
-                            <rect x="12" y="10" width="8" height="4" fill="#38bdf8" />
-                            <rect x="24" y="10" width="5" height="4" fill="#38bdf8" />
-                            <rect x="52" y="10" width="8" height="4" fill="#38bdf8" />
-                            <rect x="64" y="10" width="5" height="4" fill="#38bdf8" />
-                          </g>
-                        </svg>
-                        <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-slate-950/90 border border-emerald-400/50 font-mono text-[11px] text-emerald-300">
-                          root@simone:~# ./pwn_ctf --polimi
-                        </span>
-                      </motion.div>
-                    )}
+                          {lens.label}
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                    {currentPersona.id === 'maestro' && (
-                      <motion.div
-                        key="maestro-overlay"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-orange-950/45 via-transparent to-transparent p-4 flex flex-col justify-between"
+                  {/* Active Focus Metadata + Contextual Jump */}
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeLens.id}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.18 }}
+                      className="flex items-start justify-between gap-2.5 min-h-[54px]"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-display font-bold text-sm text-[var(--fg)] leading-snug">
+                          {activeLens.headline}
+                        </div>
+                        <p className="text-[11px] text-[var(--fg-muted)] mt-0.5 leading-relaxed">
+                          {activeLens.detail}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleLensCta(activeLens)}
+                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-mono text-[10px] font-semibold border border-[var(--border-strong)] bg-[var(--bg-subtle)] hover:border-[var(--accent)] text-[var(--fg)] hover:text-[var(--accent)] transition cursor-pointer"
+                        title={activeLens.ctaLabel}
                       >
-                        <div className="flex justify-between text-xl">
-                          <span className="drop-shadow">🎹</span>
-                          <span className="drop-shadow">💃</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="px-2.5 py-1 rounded-md bg-slate-950/80 text-amber-200 font-mono text-[11px]">
-                            CLAVE 2-3 · BPM 180
-                          </span>
-                          <span className="text-xl drop-shadow">🏍️</span>
-                        </div>
-                      </motion.div>
-                    )}
+                        <span className="hidden sm:inline">{activeLens.ctaLabel}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </button>
+                    </motion.div>
                   </AnimatePresence>
 
-                  {/* Top-left persona badge */}
-                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-md text-white font-mono text-[10px] font-semibold tracking-wide border border-white/15 flex items-center gap-1.5">
-                    <Sparkles className="w-3 h-3 text-sky-400" />
-                    {currentPersona.chip}
+                  {/* Minimal Visited Progress Hairline */}
+                  <div className="flex items-center justify-between pt-2 border-t border-[var(--border)] font-mono text-[10px] text-[var(--fg-soft)]">
+                    <span>Click portrait or tabs to shift focus</span>
+                    <span>
+                      {visitedLenses.length}/{FOCUS_LENSES.length}
+                    </span>
                   </div>
                 </div>
-
-                {/* Portrait Footer Bar */}
-                <div className="p-3.5 flex items-center justify-between gap-2 bg-[var(--bg-elevated)]">
-                  <div>
-                    <div className="text-xs font-semibold text-[var(--fg)] flex items-center gap-1.5">
-                      Persona: <span className="text-[var(--accent)]">{currentPersona.label}</span>
-                    </div>
-                    <p className="text-[11px] text-[var(--fg-soft)] mt-0.5">{currentPersona.caption}</p>
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0" aria-hidden="true">
-                    {PERSONAS.map((p, idx) => (
-                      <span
-                        key={p.id}
-                        className={`h-1.5 rounded-full transition-all ${
-                          idx === personaIdx
-                            ? 'w-4 bg-[var(--accent)]'
-                            : visitedPersonas.includes(idx)
-                              ? 'w-1.5 bg-[var(--accent)]/45'
-                              : 'w-1.5 bg-[var(--border-strong)]'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </motion.button>
+              </motion.div>
             </div>
           </motion.div>
         </div>
 
-        {/* Credential Stats Ribbon */}
+        {/* Engineering Focus Pillars */}
         <motion.div
           initial={{ opacity: 0.94, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4"
+          className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
         >
-          {PROFILE.quickStats.map((stat) => (
+          {PROFILE.focusPillars.map((pillar) => (
             <div
-              key={stat.label}
+              key={pillar.title}
               className="surface-card rounded-2xl px-4 py-4 flex flex-col justify-between"
             >
-              <span className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--fg)]">
-                {stat.value}
+              <span className="font-display text-base font-bold tracking-tight text-[var(--fg)]">
+                {pillar.title}
               </span>
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--fg-soft)] mt-1">
-                {stat.label}
+              <span className="text-xs text-[var(--fg-muted)] mt-1 leading-relaxed">
+                {pillar.detail}
               </span>
             </div>
           ))}

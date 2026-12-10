@@ -1,21 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Eye, Lock, Printer, Sparkles, Trophy, X } from 'lucide-react';
-import {
-  AWARDS,
-  CERTIFICATIONS,
-  EASTER_EGGS,
-  PROFILE,
-  PROJECTS,
-  SKILL_GROUPS,
-  SPOKEN_LANGUAGES,
-  TIMELINE,
-  VOLUNTEERING,
-} from '../data/profile';
+import { CheckCircle2, Download, ExternalLink, Eye, FileText, Lock, Sparkles, Trophy, X } from 'lucide-react';
+import { EASTER_EGGS, PROFILE } from '../data/profile';
 import { useSite } from '../context/SiteContext';
 
 /* =========================================================================
-   1. PRINT-READY CV MODAL
+   1. ORIGINAL PDF CV VIEWER & DOWNLOAD MODAL
    ========================================================================= */
 
 export const CvPreviewModal: React.FC = () => {
@@ -29,37 +19,56 @@ export const CvPreviewModal: React.FC = () => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={() => setCvOpen(false)}
-          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
           role="dialog"
           aria-modal="true"
-          aria-label="Curriculum Vitae Summary"
+          aria-label="Curriculum Vitae — Original PDF"
         >
           <motion.div
-            id="printable-cv"
             initial={{ opacity: 0, scale: 0.96, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[var(--bg-elevated)] border border-[var(--border-strong)] p-6 sm:p-10 shadow-2xl"
+            className="w-full max-w-5xl h-[88vh] rounded-3xl bg-[var(--bg-elevated)] border border-[var(--border-strong)] p-4 sm:p-6 shadow-2xl flex flex-col"
           >
-            {/* Controls Bar (hidden on print) */}
-            <div className="no-print flex items-center justify-between gap-3 pb-4 mb-6 border-b border-[var(--border)]">
-              <span className="font-mono text-xs uppercase tracking-wider text-[var(--accent)] font-bold">
-                Curriculum Vitae · Print-Ready View
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[var(--accent)] text-white hover:brightness-110 transition cursor-pointer"
+            {/* Header & Download Controls */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)] shrink-0">
+              <div className="flex items-center gap-2.5">
+                <span className="h-9 w-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center">
+                  <FileText className="w-4 h-4" />
+                </span>
+                <div>
+                  <div className="font-display font-bold text-sm sm:text-base text-[var(--fg)]">
+                    Curriculum Vitae — Simone Pellegatta
+                  </div>
+                  <div className="font-mono text-[11px] text-[var(--fg-soft)]">
+                    {PROFILE.cvFilename}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={PROFILE.cvUrl}
+                  download={PROFILE.cvFilename}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--btn-bg)] text-white hover:brightness-110 transition"
                 >
-                  <Printer className="w-3.5 h-3.5" />
-                  Print / Save PDF
-                </button>
+                  <Download className="w-3.5 h-3.5" />
+                  Download PDF
+                </a>
+                <a
+                  href={PROFILE.cvUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg)] hover:border-[var(--accent)] transition"
+                >
+                  Open Tab
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
                 <button
                   type="button"
                   onClick={() => setCvOpen(false)}
-                  className="h-8 w-8 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] flex items-center justify-center cursor-pointer"
+                  className="h-9 w-9 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] flex items-center justify-center cursor-pointer"
                   aria-label="Close CV preview"
                 >
                   <X className="w-4 h-4" />
@@ -67,111 +76,45 @@ export const CvPreviewModal: React.FC = () => {
               </div>
             </div>
 
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--border-strong)]">
-              <div>
-                <h2 className="font-display text-3xl font-bold text-[var(--fg)]">{PROFILE.name}</h2>
-                <p className="text-sm text-[var(--fg-muted)] mt-1">
-                  Double M.Sc. in Cloud &amp; Network Infrastructures and High-Performance Computing · PoliMi &amp; Aalto
-                </p>
-                <p className="font-mono text-xs text-[var(--fg-soft)] mt-2">
-                  {PROFILE.locations} · {PROFILE.email} · github.com/{PROFILE.githubHandle} · linkedin.com/{PROFILE.linkedinHandle}
-                </p>
-              </div>
-            </div>
-
-            {/* Education */}
-            <div className="mt-6 space-y-3">
-              <h3 className="font-mono text-xs uppercase tracking-widest font-bold text-[var(--accent)] border-b border-[var(--border)] pb-1">
-                Education
-              </h3>
-              {TIMELINE.filter((t) => t.kind === 'Academic').map((e) => (
-                <div key={e.id} className="flex flex-col sm:flex-row sm:justify-between gap-1 text-sm">
+            {/* Embedded Original PDF with clean mobile fallback */}
+            <div className="mt-4 flex-1 min-h-0 rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--bg-subtle)] relative">
+              <object
+                data={`${PROFILE.cvUrl}#view=FitH`}
+                type="application/pdf"
+                className="w-full h-full"
+                aria-label="Simone Pellegatta Curriculum Vitae PDF"
+              >
+                <div className="h-full flex flex-col items-center justify-center p-8 text-center space-y-4">
+                  <FileText className="w-10 h-10 text-[var(--accent)]" />
                   <div>
-                    <strong className="text-[var(--fg)]">{e.title}</strong>
-                    {e.badge && <span className="ml-2 font-mono text-xs text-[var(--accent-warm)] font-semibold">({e.badge})</span>}
-                    <div className="text-xs text-[var(--fg-muted)]">{e.organization} · {e.location}</div>
+                    <p className="font-display font-bold text-base text-[var(--fg)]">
+                      Inline PDF preview is unavailable on this browser.
+                    </p>
+                    <p className="text-xs text-[var(--fg-muted)] mt-1">
+                      Download or open the original compiled PDF directly below.
+                    </p>
                   </div>
-                  <div className="font-mono text-xs text-[var(--fg-soft)] shrink-0">{e.period}</div>
-                </div>
-              ))}
-            </div>
-
-            {/* Featured Projects */}
-            <div className="mt-6 space-y-2.5">
-              <h3 className="font-mono text-xs uppercase tracking-widest font-bold text-[var(--accent)] border-b border-[var(--border)] pb-1">
-                Selected Technical Projects
-              </h3>
-              {PROJECTS.filter((p) => p.featured).map((p) => (
-                <div key={p.id} className="text-sm">
-                  <div className="flex justify-between gap-2">
-                    <strong className="text-[var(--fg)]">
-                      {p.title}{' '}
-                      <span className="font-normal text-xs text-[var(--fg-soft)]">
-                        ({p.stack.slice(0, 4).join(', ')})
-                      </span>
-                    </strong>
-                    <span className="font-mono text-xs text-[var(--fg-soft)]">{p.year}</span>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <a
+                      href={PROFILE.cvUrl}
+                      download={PROFILE.cvFilename}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--btn-bg)] text-white"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Download PDF
+                    </a>
+                    <a
+                      href={PROFILE.cvUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-[var(--fg)]"
+                    >
+                      Open PDF
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
                   </div>
-                  <p className="text-xs text-[var(--fg-muted)] mt-0.5">{p.summary}</p>
                 </div>
-              ))}
-            </div>
-
-            {/* Experience */}
-            <div className="mt-6 space-y-2.5">
-              <h3 className="font-mono text-xs uppercase tracking-widest font-bold text-[var(--accent)] border-b border-[var(--border)] pb-1">
-                Experience &amp; Leadership
-              </h3>
-              {TIMELINE.filter((t) => t.kind !== 'Academic').map((e) => (
-                <div key={e.id} className="flex flex-col sm:flex-row sm:justify-between gap-1 text-sm">
-                  <div>
-                    <strong className="text-[var(--fg)]">{e.title}</strong> —{' '}
-                    <span className="text-xs text-[var(--fg-muted)]">{e.organization}</span>
-                  </div>
-                  <span className="font-mono text-xs text-[var(--fg-soft)] shrink-0">{e.period}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* Awards & Languages */}
-            <div className="mt-6 grid sm:grid-cols-2 gap-6">
-              <div>
-                <h3 className="font-mono text-xs uppercase tracking-widest font-bold text-[var(--accent)] border-b border-[var(--border)] pb-1 mb-2">
-                  Awards &amp; Scholarships
-                </h3>
-                <ul className="space-y-1 text-xs text-[var(--fg-muted)]">
-                  {AWARDS.map((a) => (
-                    <li key={a.id}>
-                      <strong className="text-[var(--fg)]">{a.title}</strong> ({a.year})
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="space-y-4">
-                <div>
-                  <h3 className="font-mono text-xs uppercase tracking-widest font-bold text-[var(--accent)] border-b border-[var(--border)] pb-1 mb-2">
-                    Languages &amp; Volunteering
-                  </h3>
-                  <p className="text-xs text-[var(--fg-muted)]">
-                    {SPOKEN_LANGUAGES.map((l) => `${l.name} (${l.level})`).join(' · ')}
-                  </p>
-                  <p className="text-xs text-[var(--fg-muted)] mt-1.5">
-                    Volunteering: {VOLUNTEERING.map((v) => `${v.org} (${v.role})`).join(' · ')}
-                  </p>
-                </div>
-                <div>
-                  <h3 className="font-mono text-xs uppercase tracking-widest font-bold text-[var(--accent)] border-b border-[var(--border)] pb-1 mb-2">
-                    Core Skills &amp; Certifications
-                  </h3>
-                  <p className="text-xs text-[var(--fg-muted)]">
-                    {SKILL_GROUPS.flatMap((g) => g.items.map((i) => i.name)).join(' · ')}
-                  </p>
-                  <p className="text-xs text-[var(--fg-soft)] mt-1">
-                    Certs: {CERTIFICATIONS.map((c) => c.name).join(', ')}
-                  </p>
-                </div>
-              </div>
+              </object>
             </div>
           </motion.div>
         </motion.div>
@@ -238,8 +181,8 @@ export const EasterEggModal: React.FC = () => {
               <div className="mt-5 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center gap-3">
                 <Sparkles className="w-6 h-6 text-emerald-500 shrink-0" />
                 <div className="text-xs sm:text-sm text-[var(--fg)]">
-                  <strong>Honorary Lab Partner Unlocked!</strong> You discovered every hidden secret across
-                  simonepellegatta.com — feel free to brag about it when you email Simone!
+                  <strong>All Secrets Found!</strong> You uncovered every hidden detail across
+                  simonepellegatta.com — feel free to mention it if you ever drop me a note.
                 </div>
               </div>
             )}

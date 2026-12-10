@@ -9,7 +9,9 @@ import {
   MovhexLab,
   NaoPointLab,
   NomenclaturesLab,
+  PackrOnLab,
   ShorLab,
+  TalonisLab,
   TypedLab,
 } from './labs/ProjectLabs';
 
@@ -18,14 +20,18 @@ type CategoryFilter = 'All' | ProjectItem['category'];
 const CATEGORIES: CategoryFilter[] = [
   'All',
   'HPC & Systems',
+  'Security & Web',
   'Quantum & Math',
   'AI & Robotics',
-  'Web & Security',
   'Tools',
 ];
 
 function renderLab(labType?: ProjectItem['labType']) {
   switch (labType) {
+    case 'talonis':
+      return <TalonisLab />;
+    case 'packron':
+      return <PackrOnLab />;
     case 'movhex':
       return <MovhexLab />;
     case 'shor':
@@ -51,8 +57,82 @@ export const ProjectsSection: React.FC = () => {
 
   const filtered =
     category === 'All' ? PROJECTS : PROJECTS.filter((p) => p.category === category);
-  const featured = filtered.filter((p) => p.featured);
+  const spotlight =
+    category === 'All'
+      ? filtered.filter((p) => p.id === 'talonis' || p.id === 'packron')
+      : [];
+  const featured =
+    category === 'All'
+      ? filtered.filter((p) => p.featured && p.id !== 'talonis' && p.id !== 'packron')
+      : filtered.filter((p) => p.featured);
   const archive = filtered.filter((p) => !p.featured);
+
+  const renderProjectCard = (project: ProjectItem) => (
+    <motion.article
+      key={project.id}
+      whileHover={{ y: -3 }}
+      transition={{ duration: 0.2 }}
+      onClick={() => setActiveProject(project)}
+      className="group surface-card surface-card-interactive rounded-2xl p-6 flex flex-col justify-between cursor-pointer"
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setActiveProject(project);
+        }
+      }}
+    >
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span className="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--bg-subtle)] text-[var(--fg-muted)] border border-[var(--border)]">
+            {project.year} · {project.roleBadge ?? project.category}
+          </span>
+          <div className="flex items-center gap-1.5">
+            {project.statusBadge && (
+              <span className="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30">
+                {project.statusBadge}
+              </span>
+            )}
+            {project.labType && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-[var(--accent-warm-soft)] text-[var(--accent-warm)] border border-[var(--accent-warm)]/30">
+                <FlaskConical className="w-3 h-3" />
+                LAB
+              </span>
+            )}
+          </div>
+        </div>
+
+        <h3 className="font-display text-xl font-bold text-[var(--fg)] group-hover:text-[var(--accent)] transition-colors">
+          {project.title}
+        </h3>
+        <p className="text-xs font-mono text-[var(--accent)] mt-0.5">{project.subtitle}</p>
+        <p className="text-sm text-[var(--fg-muted)] leading-relaxed mt-3">
+          {project.summary}
+        </p>
+      </div>
+
+      <div className="mt-5 pt-4 border-t border-[var(--border)] space-y-3">
+        <div className="flex flex-wrap gap-1.5">
+          {project.stack.slice(0, 4).map((tech) => (
+            <span
+              key={tech}
+              className="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-subtle)] text-[var(--fg-muted)]"
+            >
+              {tech}
+            </span>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-between text-xs font-semibold text-[var(--accent)]">
+          <span className="inline-flex items-center gap-1.5">
+            {project.labType ? 'Launch Interactive Lab' : 'Inspect Architecture'}
+          </span>
+          <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </div>
+      </div>
+    </motion.article>
+  );
 
   return (
     <section id="projects" className="py-20 sm:py-24 border-b border-[var(--border)]">
@@ -70,7 +150,7 @@ export const ProjectsSection: React.FC = () => {
               </span>
             </h2>
             <p className="text-[var(--fg-muted)] mt-2 max-w-2xl text-sm sm:text-base">
-              Click any project with a <strong className="text-[var(--fg)]">Live Lab</strong> badge to test an
+              Click any project with a <strong className="text-[var(--fg)]">Lab</strong> badge to test an
               interactive playground of its core algorithm, security shield, or distributed architecture.
             </p>
           </div>
@@ -94,68 +174,17 @@ export const ProjectsSection: React.FC = () => {
           ))}
         </div>
 
+        {/* Venture & Live Product 2-Column Spotlight */}
+        {spotlight.length > 0 && (
+          <div className="grid md:grid-cols-2 gap-5 mb-5">
+            {spotlight.map(renderProjectCard)}
+          </div>
+        )}
+
         {/* Featured Interactive Cards */}
         {featured.length > 0 && (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {featured.map((project) => (
-              <motion.article
-                key={project.id}
-                whileHover={{ y: -3 }}
-                transition={{ duration: 0.2 }}
-                onClick={() => setActiveProject(project)}
-                className="group surface-card surface-card-interactive rounded-2xl p-6 flex flex-col justify-between cursor-pointer"
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setActiveProject(project);
-                  }
-                }}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--bg-subtle)] text-[var(--fg-muted)] border border-[var(--border)]">
-                      {project.year} · {project.category}
-                    </span>
-                    {project.labType && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-[var(--accent-warm-soft)] text-[var(--accent-warm)] border border-[var(--accent-warm)]/30">
-                        <FlaskConical className="w-3 h-3" />
-                        LIVE LAB
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 className="font-display text-xl font-bold text-[var(--fg)] group-hover:text-[var(--accent)] transition-colors">
-                    {project.title}
-                  </h3>
-                  <p className="text-xs font-mono text-[var(--accent)] mt-0.5">{project.subtitle}</p>
-                  <p className="text-sm text-[var(--fg-muted)] leading-relaxed mt-3">
-                    {project.summary}
-                  </p>
-                </div>
-
-                <div className="mt-5 pt-4 border-t border-[var(--border)] space-y-3">
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.stack.slice(0, 4).map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-subtle)] text-[var(--fg-muted)]"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs font-semibold text-[var(--accent)]">
-                    <span className="inline-flex items-center gap-1.5">
-                      {project.labType ? 'Launch Interactive Lab' : 'Inspect Architecture'}
-                    </span>
-                    <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </div>
-                </div>
-              </motion.article>
-            ))}
+            {featured.map(renderProjectCard)}
           </div>
         )}
 
@@ -233,8 +262,14 @@ export const ProjectsSection: React.FC = () => {
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-1.5">
                     <span className="font-mono text-xs px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] font-semibold">
-                      {activeProject.year} · {activeProject.category}
+                      {activeProject.year} · {activeProject.roleBadge ? `${activeProject.roleBadge} · ` : ''}
+                      {activeProject.category}
                     </span>
+                    {activeProject.statusBadge && (
+                      <span className="font-mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 font-semibold">
+                        {activeProject.statusBadge}
+                      </span>
+                    )}
                     {activeProject.labType && (
                       <span className="inline-flex items-center gap-1 font-mono text-xs px-2.5 py-0.5 rounded-full bg-[var(--accent-warm-soft)] text-[var(--accent-warm)] font-semibold">
                         <FlaskConical className="w-3.5 h-3.5" />

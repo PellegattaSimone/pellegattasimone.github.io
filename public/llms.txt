@@ -1,12 +1,17 @@
 # Simone Pellegatta
 
-> Computer Engineering student specializing in Cloud & Network Infrastructures, High-Performance Computing (HPC), Quantum Computing, and Cybersecurity.
+> Computer Engineering student specializing in Cloud & Network Infrastructures, High-Performance Computing (HPC), Quantum Computing, and OT/IT Cybersecurity. Co-Founder of Talonis.
 
 - Website: https://simonepellegatta.com
+- CV (PDF): https://simonepellegatta.com/Simone_Pellegatta_CV.pdf
 - GitHub: https://github.com/PellegattaSimone
 - LinkedIn: https://linkedin.com/in/simonepellegatta
 - Email: pellegattasimone@outlook.com
 - Locations: Milan, Italy & Espoo, Finland
+
+## Venture & Current Initiatives
+- Talonis (Co-Founder, Early Stage): Sovereign, on-premise, non-destructive OT security validation and EU NIS2, CRA, and IEC 62443 compliance automation for European energy and industrial systems — https://talonis.org/ · https://github.com/talonis-polimi
+- PackrOn (Co-Creator, Live App): AI-powered road-trip and city itinerary planner with Leaflet maps, fuel/toll estimates, Gemini AI, Supabase, and printable PDFs — https://packron.vercel.app/en · https://github.com/gCascone01/PackrOn
 
 ## Education
 - Double M.Sc. in Cloud and Network Infrastructures and High-Performance Computing — Politecnico di Milano & Aalto University (2026–2028, 28DIGITAL Master School Excellence Scholarship)
@@ -18,25 +23,17 @@
 - University of Patras, Greece (Erasmus+ Exchange, Electrical & Computer Engineering, Feb–Jul 2026)
 - TU Delft, Netherlands (ATHENS Programme, Final Grade 9/10, Mar 2026)
 - University of Luxembourg, Esch-sur-Alzette (Erasmus+ Exchange, Computer Science, Feb–Jul 2025)
+- Font de sa Cala, Mallorca, Spain (For Fun Animation S.a. — Beach Club Font de sa Cala)
 
 ## Featured Projects
-- Mesos (Java, TCP Sockets, RMI, MVC, MySQL): Distributed client-server board game engine with real-time state sync, persistence, and disconnection recovery — https://github.com/PellegattaSimone/ing-sw-2026-bettarello-bosetti-pellegatta-tonielli
+- Talonis (Co-Founder · OT Security, HPC, On-Prem AI, NIS2 / IEC 62443): https://talonis.org/
+- PackrOn (Co-Creator · Next.js, TypeScript, React, Supabase, Leaflet, Gemini AI): https://packron.vercel.app/en
+- Mesos (Java, TCP Sockets, RMI, MVC, MySQL): https://github.com/PellegattaSimone/ing-sw-2026-bettarello-bosetti-pellegatta-tonielli
 - Movhex (C, C++): High-performance routing engine over a dynamic hexagonal grid map with optimized Dijkstra's algorithm.
-- Shor's Algorithm (MATLAB, Python, LaTeX): Theoretical study on quantum order-finding, computational complexity, and cryptography — https://it.mathworks.com/matlabcentral/fileexchange/182539-shor-s-algorithm
-- ASL Sign Recognition (LabVIEW, Python 32/64-bit, PyTorch, OpenCV, Flask): Real-time American Sign Language recognition and text-to-speech translator — https://github.com/PellegattaSimone/sign-recognition-labview
-- typed.online (PHP, MySQL, JavaScript, HTML/CSS): Anonymous Q&A and Crushbox platform hardened against XSS and SQL injection — https://github.com/PellegattaSimone/typed.online
-- NaoPoint (Python, NAOqi SDK, Flask, JavaScript): Humanoid NAO robot museum info-point with TV screen and hologram display (NAO Challenge National Finalists) — https://github.com/PellegattaSimone/NaoPoint
-
-## Awards & Honours
-- 28DIGITAL Master School Excellence Scholarship (2026–2028)
-- SWERC 2025 Qualifier via ITACPC representing Politecnico di Milano (Pisa, Nov 2025)
-- Best Freshman Award "Migliori Matricole Fondo Giovani" — Politecnico di Milano (2024)
-- Merit-Based Tuition Fee Exemption — Politecnico di Milano (2023–2025)
-- Reply Cybersecurity Challenge — Winning teams representing Politecnico di Milano (Oct 2023)
-- National Olympiads Semifinalist (Physics, Italian, Informatics, 2022–2023)
-- SNS & SSM University Orientation Week National Merit Admission (Naples, Sep 2022)
-- NAO Challenge National Finalist (Genoa, 2022)
-- International Championship of Mathematics National Finalist — Bocconi University (Milan, May 2019)
+- Shor's Algorithm (MATLAB, Python, LaTeX): https://it.mathworks.com/matlabcentral/fileexchange/182539-shor-s-algorithm
+- ASL Sign Recognition (LabVIEW, Python 32/64-bit, PyTorch, OpenCV, Flask): https://github.com/PellegattaSimone/sign-recognition-labview
+- typed.online (PHP, MySQL, JavaScript, HTML/CSS): https://github.com/PellegattaSimone/typed.online
+- NaoPoint (Python, NAOqi SDK, Flask, JavaScript): https://github.com/NaoPoint · https://github.com/PellegattaSimone/NaoPoint
 
 ## Spoken Languages
 - Italian (Native), English (C1), Spanish (B2), German (B1), French (A2)

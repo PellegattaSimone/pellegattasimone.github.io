@@ -28,9 +28,9 @@ export const TimelineAndAwards: React.FC = () => {
               Education &amp; Experience
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--fg)]">
-              Academic rigor,{' '}
+              Where I&rsquo;ve studied,{' '}
               <span className="font-serif-accent italic font-normal text-gradient">
-                real-world adaptability.
+                built, and worked.
               </span>
             </h2>
           </div>
@@ -103,6 +103,18 @@ export const TimelineAndAwards: React.FC = () => {
               <p className="mt-3 text-sm leading-relaxed text-[var(--fg-muted)]">
                 {entry.description}
               </p>
+
+              {entry.link && (
+                <a
+                  href={entry.link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] hover:underline"
+                >
+                  {entry.link.label}
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
 
               {entry.skills && entry.skills.length > 0 && (
                 <div className="mt-4 flex flex-wrap gap-1.5">

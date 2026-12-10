@@ -36,6 +36,6 @@ jobs:
 
       - name: Verify required static & SEO files
         run: |
-          for file in index.html CNAME sitemap.xml robots.txt llms.txt manifest.webmanifest 404.html favicon.svg og-image.png; do
+          for file in index.html CNAME sitemap.xml robots.txt llms.txt manifest.webmanifest browserconfig.xml 404.html favicon.svg favicon.ico favicon-16x16.png favicon-32x32.png apple-touch-icon.png android-chrome-192x192.png android-chrome-512x512.png mstile-150x150.png safari-pinned-tab.svg og-image.png og-image-square.png twitter-card.png Simone_Pellegatta_CV.pdf; do
             test -f "dist/$file" || (echo "Missing dist/$file" && exit 1)
           done

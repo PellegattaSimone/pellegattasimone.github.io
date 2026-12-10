@@ -1,7 +1,7 @@
 {
   "name": "Simone Pellegatta — Cloud, HPC & Quantum Computing",
   "short_name": "Simone Pellegatta",
-  "description": "Personal website and interactive portfolio of Simone Pellegatta (Politecnico di Milano & Aalto University).",
+  "description": "Personal website and interactive engineering portfolio of Simone Pellegatta (Politecnico di Milano & Aalto University, Co-Founder @ Talonis).",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FAF9F5",
@@ -11,6 +11,18 @@
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

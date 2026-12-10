@@ -3,9 +3,20 @@ export interface ProjectItem {
   title: string;
   subtitle: string;
   year: string;
-  category: 'HPC & Systems' | 'Quantum & Math' | 'AI & Robotics' | 'Web & Security' | 'Tools';
+  category: 'HPC & Systems' | 'Quantum & Math' | 'AI & Robotics' | 'Security & Web' | 'Tools';
   featured: boolean;
-  labType?: 'movhex' | 'shor' | 'mesos' | 'asl' | 'typed' | 'naopoint' | 'nomenclatures';
+  statusBadge?: string;
+  roleBadge?: string;
+  labType?:
+    | 'movhex'
+    | 'shor'
+    | 'mesos'
+    | 'asl'
+    | 'typed'
+    | 'naopoint'
+    | 'nomenclatures'
+    | 'talonis'
+    | 'packron';
   summary: string;
   architecture: string;
   highlights: string[];
@@ -42,6 +53,7 @@ export interface TimelineEntry {
   badge?: string;
   description: string;
   skills?: string[];
+  link?: { label: string; url: string };
 }
 
 export interface AwardItem {
@@ -83,6 +95,8 @@ export const PROFILE = {
   shortName: 'SP',
   domain: 'simonepellegatta.com',
   email: 'pellegattasimone@outlook.com',
+  cvUrl: '/Simone_Pellegatta_CV.pdf',
+  cvFilename: 'Simone_Pellegatta_CV.pdf',
   github: 'https://github.com/PellegattaSimone',
   githubHandle: 'PellegattaSimone',
   linkedin: 'https://linkedin.com/in/simonepellegatta',
@@ -90,25 +104,75 @@ export const PROFILE = {
   locations: 'Milan, Italy · Espoo, Finland',
   tagline: 'Understanding computing from the metal up — across clouds, clusters, and qubits.',
   bioLead:
-    'I am an Italian computer engineering student pursuing a Double M.Sc. in Cloud & Network Infrastructures and High-Performance Computing between Politecnico di Milano and Aalto University as a 28DIGITAL Excellence Scholar.',
+    'I’m an Italian computer engineering student pursuing a Double M.Sc. in Cloud & Network Infrastructures and High-Performance Computing between Politecnico di Milano and Aalto University.',
   bioSecond:
-    'After graduating 110/110 in Engineering of Computing Systems, my curiosity keeps pulling me toward fast C/C++ algorithms, distributed systems, quantum computing, and cybersecurity CTFs — balanced by international exchanges, piano chords, motorcycles, and salsa nights.',
+    'I enjoy writing fast C/C++ algorithms, building distributed systems, exploring quantum computing, and working on industrial OT cybersecurity at Talonis — balanced by international exchanges, piano, motorcycles, and salsa nights.',
   rotatingRoles: [
-    'Cloud & HPC Engineer',
+    'Cloud & HPC Student',
+    'Co-Founder @ Talonis',
+    'Distributed Systems & C++',
     'Quantum Computing Explorer',
-    'CTF & SWERC Competitor',
     'PoliMi × Aalto Double M.Sc.',
-    'Salsa Dancer & Amateur Pianist',
   ],
-  quickStats: [
-    { value: '110/110', label: 'B.Sc. Grade · PoliMi' },
-    { value: '5', label: 'European Universities' },
-    { value: '5', label: 'Spoken Languages' },
-    { value: 'SWERC', label: 'ICPC Regionalist' },
+  focusPillars: [
+    { title: 'Cloud & HPC', detail: 'Scalable networks, clusters & low-level performance' },
+    { title: 'Distributed Systems', detail: 'Fault-tolerant protocols, MVC & C/C++ routing' },
+    { title: 'Quantum & Math', detail: 'Order-finding, QFT & computational complexity' },
+    { title: 'Security & OT', detail: 'Industrial validation (Talonis), web hardening & CTFs' },
   ],
 };
 
 export const PROJECTS: ProjectItem[] = [
+  {
+    id: 'talonis',
+    title: 'Talonis',
+    subtitle: 'Sovereign, Non-Destructive OT Security Validation',
+    year: '2026',
+    category: 'Security & Web',
+    featured: true,
+    statusBadge: 'EARLY STAGE',
+    roleBadge: 'Co-Founder',
+    labType: 'talonis',
+    summary:
+      'Early-stage venture co-founded at Politecnico di Milano building on-premise, non-destructive OT cybersecurity validation and EU NIS2, CRA, and IEC 62443 compliance automation for European energy and industrial systems.',
+    architecture:
+      '100% air-gapped local execution pairing lightweight open-weight reasoning with deterministic non-AI safety guardrails (locked scopes, protocol allow-lists, kill-switches) grounded in MITRE ATT&CK for ICS, Modbus TCP, IEC 61850, and IEC 104.',
+    highlights: [
+      'Co-founded by six Politecnico di Milano engineers bridging Cybersecurity, HPC, AI, CS, and Energy Engineering',
+      'Passive-by-default topology & FAT/SAT pre-commissioning validation with zero live PLC downtime risk',
+      'Maps verified IT/OT findings into traceable NIS2 (D.Lgs. 138/2024), CRA, and IEC 62443 audit evidence',
+    ],
+    stack: ['OT Security', 'HPC', 'On-Prem AI', 'NIS2 / IEC 62443', 'ICS Protocols'],
+    links: [
+      { label: 'Website — talonis.org', url: 'https://talonis.org/' },
+      { label: 'GitHub Org (talonis-polimi)', url: 'https://github.com/talonis-polimi' },
+    ],
+  },
+  {
+    id: 'packron',
+    title: 'PackrOn',
+    subtitle: 'AI-Powered Road-Trip & City Itinerary Planner',
+    year: '2026',
+    category: 'Security & Web',
+    featured: true,
+    statusBadge: 'LIVE APP',
+    roleBadge: 'Co-Creator',
+    labType: 'packron',
+    summary:
+      'Live full-stack web application co-created with a friend to generate editable multi-stop road trips and city itineraries with interactive Leaflet maps, fuel/toll cost estimates, saved accounts, public sharing, and printable PDFs.',
+    architecture:
+      'Built on Next.js App Router, React, TypeScript, Tailwind CSS, and Leaflet maps, powered by Google Gemini itinerary generation, Supabase Auth & Postgres migrations, Vitest tests, and full English/Italian localization.',
+    highlights: [
+      'Deployed live on Vercel in both English and Italian with light/dark themes',
+      'AI-assisted stop alternatives, place descriptions, route visualization, and fuel/toll cost breakdowns',
+      'Supabase Auth & Postgres persistence with shareable public trip links and PDF export',
+    ],
+    stack: ['Next.js', 'TypeScript', 'React', 'Supabase', 'Leaflet', 'Gemini AI'],
+    links: [
+      { label: 'Open Live App (packron.vercel.app)', url: 'https://packron.vercel.app/en' },
+      { label: 'GitHub Repository', url: 'https://github.com/gCascone01/PackrOn' },
+    ],
+  },
   {
     id: 'movhex',
     title: 'Movhex',
@@ -197,8 +261,8 @@ export const PROJECTS: ProjectItem[] = [
     architecture:
       'Solves the 32-bit LabVIEW vs. 64-bit PyTorch ABI barrier via an OpenCV webcam capture front panel, a lightweight 32-bit Python HTTP bridge, a 64-bit Flask + PyTorch Transformer server, and integrated pyttsx3 speech synthesis.',
     highlights: [
-      'Ingenious dual-architecture (32-bit LabVIEW client ↔ 64-bit PyTorch server) split',
-      'Bypasses proprietary NI-IMAQdx using open-source OpenCV wrappers',
+      'Dual-architecture split (32-bit LabVIEW client ↔ 64-bit PyTorch server) bridging ABI constraints',
+      'Uses open-source OpenCV wrappers instead of proprietary NI-IMAQdx drivers',
       'Supports live webcam & static input, left/right hand switching, and spoken TTS output',
     ],
     stack: ['Python', 'PyTorch', 'LabVIEW', 'OpenCV', 'Flask', 'Hugging Face'],
@@ -218,7 +282,7 @@ export const PROJECTS: ProjectItem[] = [
     title: 'typed.online',
     subtitle: 'Security-Hardened Anonymous Q&A Platform',
     year: '2023',
-    category: 'Web & Security',
+    category: 'Security & Web',
     featured: true,
     labType: 'typed',
     summary:
@@ -249,16 +313,20 @@ export const PROJECTS: ProjectItem[] = [
     summary:
       'Multi-node robotics ecosystem built for the Italian NAO Challenge (National Finalists), turning a humanoid NAO robot into an offline interactive guide with TV screen and hologram projection for Civico Museo Setificio Monti.',
     architecture:
-      'Orchestrates four synchronized sub-modules — Controller, TvScreen, FlaskRequest, and Hologram — over a self-hosted local network using Choregraphe, NAOqi SDK, Python/Flask, Apache, and VLC.',
+      'Orchestrates sub-modules housed in the NaoPoint GitHub Organization — Controller, TvScreen, FlaskRequest, Hologram, and FieraOggiono — over a self-hosted local network using Choregraphe, NAOqi SDK, Python/Flask, Apache, and VLC.',
     highlights: [
       'National Finalist at NAO Challenge 2022 in Genoa representing I.I.S.S. Vittorio Bachelet',
       'Works 100% offline over LAN across single or multi-PC museum kiosks',
-      'Synchronizes robot gestures/speech with live TV slides and holographic animations',
+      '5 modular repositories under the dedicated NaoPoint GitHub Organization',
     ],
     stack: ['Python', 'NAOqi SDK', 'Flask', 'JavaScript', 'Robotics'],
     links: [
       {
-        label: 'GitHub Repository',
+        label: 'NaoPoint GitHub Org (5 Repos)',
+        url: 'https://github.com/NaoPoint',
+      },
+      {
+        label: 'Main Launcher Repo',
         url: 'https://github.com/PellegattaSimone/NaoPoint',
       },
     ],
@@ -316,7 +384,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Tools',
     featured: false,
     summary:
-      'Clean Dart / Flutter mobile utility to split and estimate trip costs from distance, vehicle fuel efficiency, and fuel type.',
+      'Clean Dart / Flutter mobile utility to split and estimate trip costs from distance, vehicle fuel efficiency, and fuel type — an early predecessor to PackrOn.',
     architecture: 'Reactive Flutter interface built for quick road-trip planning with instant currency/fuel recalculation.',
     highlights: [
       'Supports custom fuel consumption curves and fuel prices',
@@ -395,12 +463,12 @@ export const JOURNEY_STOPS: JourneyStop[] = [
     country: 'Italy',
     countryCode: 'IT',
     period: 'Sep 2022',
-    institution: 'SNS & SSM Elite Universities',
-    role: 'National Merit Orientation Week Participant',
-    highlight: 'Admitted via National Merit Selection',
+    institution: 'SNS & SSM Orientation Week',
+    role: 'Merit-Selected Participant',
+    highlight: 'Orientation week hosted by SNS & SSM',
     story:
-      'Selected nationwide on academic merit by Scuola Normale Superiore (SNS) and Scuola Superiore Meridionale (SSM) for an intensive orientation week spanning physics, mathematics, and computing.',
-    stampLabel: 'MERIT · SNS / SSM',
+      'Admitted via national merit selection to the orientation week organized by Scuola Normale Superiore (SNS) and Scuola Superiore Meridionale (SSM), attending lectures across physics, mathematics, and computing.',
+    stampLabel: 'SNS / SSM · 2022',
     x: 432,
     y: 444,
     order: 3,
@@ -412,31 +480,31 @@ export const JOURNEY_STOPS: JourneyStop[] = [
     country: 'Italy',
     countryCode: 'IT',
     period: '2023 – Present',
-    institution: 'Politecnico di Milano',
-    role: 'B.Sc. (110/110) · Double M.Sc. · Academic Tutor · Admin Support',
-    highlight: 'Best Freshman Award · Merit Exemption · Reply CTF Winner',
+    institution: 'Politecnico di Milano · Talonis',
+    role: 'B.Sc. & Double M.Sc. · Co-Founder @ Talonis · Tutor',
+    highlight: 'B.Sc. in Engineering of Computing Systems · Double M.Sc. · Talonis',
     story:
-      'My academic home base: completed my B.Sc. in Engineering of Computing Systems with 110/110, won the “Migliori Matricole Fondo Giovani” Best Freshman Award, earned Merit-Based Tuition Exemptions, tutored younger CS cohorts, and now continue my Double M.Sc. here.',
-    stampLabel: 'POLIMI · 110/110',
+      'My main academic base: completed my B.Sc. in Engineering of Computing Systems at Politecnico di Milano, tutored younger CS students, co-founded Talonis with fellow PoliMi engineers, and started my Double M.Sc. here.',
+    stampLabel: 'POLIMI · MILAN',
     x: 372,
     y: 368,
     order: 4,
     tag: 'Degree',
   },
   {
-    id: 'spain',
-    city: 'Spain (Resorts & Events)',
+    id: 'mallorca',
+    city: 'Font de sa Cala, Mallorca',
     country: 'Spain',
     countryCode: 'ES',
-    period: '2023 – 2025',
-    institution: 'For Fun Animation S.a. & Hospitality Teams',
-    role: 'Resort Entertainer · Brand Ambassador · Bartender',
-    highlight: 'Real-World Communication, Stage Energy & B2 Spanish',
+    period: '2024',
+    institution: 'For Fun Animation S.a. · Beach Club Font de sa Cala',
+    role: 'Touristic Entertainer (Resort Animation)',
+    highlight: 'Stage Presence, Sports & Multilingual Energy in Mallorca',
     story:
-      'Engineering isn’t only keyboards: between semesters I worked across Italy and Spain as a resort entertainer, brand ambassador, and bartender — sharpening stage presence, multilingual improvisation, and teamwork under pressure.',
-    stampLabel: 'HOSPITALITY · ES',
-    x: 205,
-    y: 440,
+      'Worked as a resort entertainer with For Fun Animation S.a. at Beach Club Font de sa Cala on the east coast of Mallorca (Capdepera) — running daytime sports, live evening shows, and connecting daily with international guests in Italian, English, Spanish, and German.',
+    stampLabel: 'MALLORCA · ES',
+    x: 286,
+    y: 452,
     order: 5,
     tag: 'Work',
   },
@@ -529,6 +597,19 @@ export const JOURNEY_STOPS: JourneyStop[] = [
 
 export const TIMELINE: TimelineEntry[] = [
   {
+    id: 'talonis-venture',
+    period: '2026 – Present',
+    title: 'Co-Founder — OT Cybersecurity & HPC',
+    organization: 'Talonis',
+    location: 'Milan, Italy',
+    kind: 'Engineering',
+    badge: 'Early-Stage Venture',
+    description:
+      'Co-founding an early-stage deep-tech initiative born at Politecnico di Milano focused on sovereign, on-premise, non-destructive OT security validation and automated EU NIS2, CRA, and IEC 62443 compliance for European industrial and energy systems.',
+    skills: ['OT Security', 'HPC', 'On-Prem AI', 'NIS2 / IEC 62443'],
+    link: { label: 'talonis.org', url: 'https://talonis.org/' },
+  },
+  {
     id: 'double-msc',
     period: 'Aug 2026 – Jul 2028',
     title: 'Double M.Sc. in Cloud & Network Infrastructures and HPC',
@@ -560,7 +641,7 @@ export const TIMELINE: TimelineEntry[] = [
     kind: 'Academic',
     badge: '110/110',
     description:
-      'Graduated top marks (110/110) with honors-level consistency, earning the Best Freshman Award and Merit-Based Tuition Exemptions, complemented by two Erasmus+ exchanges and an ATHENS week at TU Delft.',
+      'Completed the Bachelor’s program in Engineering of Computing Systems, alongside two Erasmus+ exchanges (Luxembourg and Patras) and an ATHENS course at TU Delft.',
     skills: ['C', 'C++', 'Java', 'Algorithms', 'Computer Architecture', 'OS'],
   },
   {
@@ -577,12 +658,12 @@ export const TIMELINE: TimelineEntry[] = [
   {
     id: 'hospitality',
     period: 'Sep 2023 – Feb 2025',
-    title: 'Brand Ambassador · Resort Entertainer · Bartender',
+    title: 'Brand Ambassador · Touristic Entertainer · Bartender',
     organization: 'School Mission S.r.l., For Fun Animation S.a., Orsa Maggiore S.r.l.',
-    location: 'Italy & Spain',
+    location: 'Italy & Mallorca, Spain',
     kind: 'Leadership',
     description:
-      'High-energy public-facing roles across Italian and Spanish venues — leading live entertainment, brand activations, and fast-paced hospitality in multiple languages.',
+      'Public-facing roles across Italy and Beach Club Font de sa Cala in Mallorca (with For Fun Animation S.a.) — leading live resort entertainment, brand activations, and hospitality in multiple languages.',
     skills: ['Public Speaking', 'Multilingual Teamwork', 'Event Leadership'],
   },
   {
@@ -679,11 +760,11 @@ export const AWARDS: AwardItem[] = [
   {
     id: 'sns-ssm',
     year: 'Sep 2022',
-    title: 'SNS & SSM Elite University Orientation Week',
+    title: 'SNS & SSM Orientation Week',
     issuer: 'Scuola Normale Superiore & Scuola Superiore Meridionale',
     location: 'Naples, Italy',
     category: 'Academic',
-    summary: 'Admitted via competitive national merit selection to an orientation program hosted by Italy’s premier schools of excellence.',
+    summary: 'Admitted via national merit selection to an interdisciplinary orientation week hosted by SNS and SSM.',
   },
   {
     id: 'nao-challenge',
@@ -693,7 +774,7 @@ export const AWARDS: AwardItem[] = [
     location: 'Genoa, Italy',
     category: 'Robotics',
     summary: 'Reached the Italian National Finals with the NaoPoint interactive humanoid museum guide and hologram platform.',
-    link: { label: 'View NaoPoint on GitHub', url: 'https://github.com/PellegattaSimone/NaoPoint' },
+    link: { label: 'Explore NaoPoint GitHub Org', url: 'https://github.com/NaoPoint' },
   },
   {
     id: 'bocconi-math',
@@ -715,29 +796,29 @@ export const SKILL_GROUPS: SkillGroup[] = [
       { name: 'Java', focus: 'Distributed MVC, TCP Sockets, Java RMI & JavaFX', projectIds: ['mesos'] },
       { name: 'Python', focus: 'PyTorch ML servers, Flask APIs, Quantum & scripting', projectIds: ['asl-recognition', 'shor', 'naopoint', 'nomenclatures'] },
       { name: 'C#', focus: 'Enterprise software internship & .NET tooling', projectIds: [] },
-      { name: 'SQL', focus: 'MySQL schema design, rankings & parameterized security', projectIds: ['mesos', 'typed-online'] },
+      { name: 'SQL / Postgres', focus: 'MySQL rankings, Supabase Postgres migrations & parameterized queries', projectIds: ['packron', 'mesos', 'typed-online'] },
     ],
   },
   {
     category: 'Web, Mobile & Scientific',
     items: [
-      { name: 'JavaScript', focus: 'Interactive front-ends, robotics dashboards & web apps', projectIds: ['typed-online', 'naopoint'] },
+      { name: 'TypeScript & JS', focus: 'Full-stack Next.js/React web apps & robotics dashboards', projectIds: ['packron', 'typed-online', 'naopoint'] },
+      { name: 'React & Next.js', focus: 'Production interactive web applications, Leaflet maps & SSR', projectIds: ['packron'] },
       { name: 'PHP', focus: 'Full-stack backend architecture & input sanitization', projectIds: ['typed-online'] },
-      { name: 'HTML/CSS', focus: 'Responsive UI & accessible semantic markup', projectIds: ['typed-online', 'naopoint'] },
       { name: 'Dart / Flutter', focus: 'Cross-platform mobile utilities', projectIds: ['trip-calculator'] },
       { name: 'MATLAB', focus: 'Quantum circuit modeling & numerical analysis', projectIds: ['shor'] },
       { name: 'LaTeX', focus: 'Publication-grade technical monographs & proofs', projectIds: ['shor'] },
     ],
   },
   {
-    category: 'Infrastructure, Tools & Domains',
+    category: 'Infrastructure, Security & Domains',
     items: [
-      { name: 'Docker & Git', focus: 'Reproducible builds, CI/CD & collaborative engineering', projectIds: ['mesos', 'asl-recognition'] },
-      { name: 'React', focus: 'Component-driven interactive web applications', projectIds: [] },
+      { name: 'Cybersecurity (OT & CTF)', focus: 'Non-destructive ICS/OT validation (Talonis), XSS/SQLi defense & CTFs', projectIds: ['talonis', 'typed-online', 'shor'] },
+      { name: 'Docker & Git', focus: 'Reproducible builds, CI/CD & collaborative engineering', projectIds: ['talonis', 'packron', 'mesos', 'asl-recognition'] },
       { name: 'TCP Sockets & RMI', focus: 'Low-latency client-server sync & recovery protocols', projectIds: ['mesos'] },
       { name: 'PyTorch & OpenCV', focus: 'Real-time computer vision & transformer inference', projectIds: ['asl-recognition'] },
       { name: 'NAOqi SDK & LabVIEW', focus: 'Humanoid robotics orchestration & instrumentation', projectIds: ['naopoint', 'asl-recognition'] },
-      { name: 'Cybersecurity (CTF)', focus: 'XSS/SQLi defense, crypto analysis & CTF competitions', projectIds: ['typed-online', 'shor'] },
+      { name: 'Supabase & AI APIs', focus: 'Auth, Postgres persistence & structured LLM generation', projectIds: ['packron'] },
     ],
   },
 ];
@@ -766,34 +847,34 @@ export const SPOKEN_LANGUAGES: LanguageItem[] = [
     name: 'English',
     nativeName: 'English',
     level: 'C1',
-    percent: 90,
-    greeting: 'Hey there! Always happy to geek out over HPC clusters, quantum circuits, distributed protocols, or a tough CTF.',
-    funNote: 'Daily academic & engineering language across PoliMi, Aalto, TU Delft, Patras & Luxembourg.',
+    percent: 80,
+    greeting: 'Hey there! Always happy to chat about HPC, distributed systems, quantum algorithms, or a good CTF.',
+    funNote: 'Daily academic & working language across PoliMi, Aalto, TU Delft, Patras & Luxembourg.',
   },
   {
     code: 'ES',
     name: 'Spanish',
     nativeName: 'Español',
     level: 'B2',
-    percent: 76,
-    greeting: '¡Hola! Entre código de alto rendimiento, salsa y bachata, nunca digo que no a un buen reto.',
-    funNote: 'Sharpened working in Spain and on late-night Latin dance floors.',
+    percent: 62,
+    greeting: '¡Hola! Entre código, viajes, salsa y bachata, siempre hay algo nuevo que aprender.',
+    funNote: 'Practiced working in Font de sa Cala, Mallorca, and on late-night Latin dance floors.',
   },
   {
     code: 'DE',
     name: 'German',
     nativeName: 'Deutsch',
     level: 'B1',
-    percent: 58,
+    percent: 44,
     greeting: 'Hallo! Ich mag saubere Architektur, schnelle Systeme und internationale Teams.',
-    funNote: 'Practiced around Luxembourg and DACH road trips.',
+    funNote: 'Practiced around Luxembourg, Mallorca resort guests, and DACH road trips.',
   },
   {
     code: 'FR',
     name: 'French',
     nativeName: 'Français',
     level: 'A2',
-    percent: 42,
+    percent: 26,
     greeting: 'Salut ! Toujours curieux de découvrir de nouveaux systèmes, de nouvelles villes et de nouvelles langues.',
     funNote: 'Picked up during my Erasmus+ semester in Esch-sur-Alzette, Luxembourg.',
   },
@@ -823,7 +904,7 @@ export const HOBBIES = [
     id: 'travel',
     name: 'International Travel',
     emoji: '✈️',
-    quip: '5 universities, countless trains, and a passport that refuses to sit still.',
+    quip: '5 universities, PackrOn road-trip plans, and a passport that refuses to sit still.',
   },
   {
     id: 'dance',
@@ -874,10 +955,10 @@ export const EASTER_EGGS: EasterEggDef[] = [
   },
   {
     id: 'portrait-vibe',
-    title: 'Multiverse Persona',
-    badge: '5× Portrait',
-    hint: 'Click Simone’s portrait in the Hero section to cycle through every engineering & hobby persona.',
-    unlockedMessage: 'All 5 Simone personas inspected! Suit, HPC, Quantum, CTF, and Maestro.',
+    title: 'Full Spectrum',
+    badge: '5× Lens',
+    hint: 'Explore all 5 engineering & life focus lenses on Simone’s Hero dossier card.',
+    unlockedMessage: 'Full Spectrum explored! From bare-metal HPC and Talonis OT security to piano & travel.',
   },
   {
     id: 'piano-maestro',
