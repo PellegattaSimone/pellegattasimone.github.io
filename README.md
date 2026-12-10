@@ -33,7 +33,7 @@ Rather than a static online résumé, **simonepellegatta.com** turns real engine
 - **Built-In SimoneOS Terminal (`Ctrl+K` / `Cmd+K`)** — Keyboard-navigable shell supporting `neofetch`, `projects`, `open <lab>`, `factor <n>`, `traceroute aalto`, `bench` (latency reaction test), `matrix`, `theme light|dark|quantum`, `ctf`, `flag`, and `sudo hire simone`.
 - **Cross-Linked Skill Matrix** — Click any technology to immediately inspect linked projects and launch their labs.
 - **Beyond Code Studio** — Spoken languages intro switcher (`IT / EN / ES / DE / FR` with CEFR scale), a zero-asset **Web Audio API mini piano** (mouse + computer keyboard `A–K` / `W–U` with *Warm / Bell / Retro* voices), salsa clave beat tapper, and AVIS/ADMO volunteering spotlight.
-- **6 Hidden Easter Eggs** — Trophy tracker with non-spoiler hints, Konami Code secret **Quantum Overdrive** theme, DevTools/HTML-source CTF challenge, and celebratory confetti.
+- **7 Hidden Easter Eggs** — Trophy tracker with non-spoiler hints, including the Movhex maximum-cost Dijkstra labyrinth puzzle, Konami Code secret **Quantum Overdrive** theme, DevTools/HTML-source CTF challenge, and celebratory confetti.
 - **Original CV PDF Viewer & Download** — Embedded original compiled LaTeX CV ([`Simone_Pellegatta_CV.pdf`](./public/Simone_Pellegatta_CV.pdf)) with direct download and new-tab fallback.
 
 ---

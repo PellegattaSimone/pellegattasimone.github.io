@@ -34,6 +34,8 @@ const START_ID = '0-2';
 const GOAL_ID = '6-2';
 const AIR_FROM = '1-1';
 const AIR_TO = '5-3';
+// Pre-computed exact global optimum on the 7x5 odd-r hex grid (16 intermediate cost-4 hexes + goal cost 1 = 65)
+const MOVHEX_MAX_OPTIMAL_COST = 65;
 
 function createInitialHexGrid(): HexCell[] {
   const walls = new Set(['2-1', '2-2', '3-2', '4-2', '4-3']);
@@ -78,11 +80,13 @@ function getHexNeighbors(col: number, row: number): [number, number][] {
 }
 
 export const MovhexLab: React.FC = () => {
+  const { unlockEgg } = useSite();
   const [cells, setCells] = useState<HexCell[]>(createInitialHexGrid);
   const [airRouteEnabled, setAirRouteEnabled] = useState(true);
   const [visited, setVisited] = useState<string[]>([]);
   const [path, setPath] = useState<string[]>([]);
   const [totalCost, setTotalCost] = useState<number | null>(null);
+  const [bestCost, setBestCost] = useState<number | null>(null);
   const [running, setRunning] = useState(false);
 
   const cellMap = useMemo(() => new Map(cells.map((c) => [c.id, c])), [cells]);
@@ -180,11 +184,28 @@ export const MovhexLab: React.FC = () => {
       setVisited(order.slice(0, step));
       if (step >= order.length) {
         window.clearInterval(timer);
+        const finalCost = dist.has(GOAL_ID) ? dist.get(GOAL_ID)! : -1;
         setPath(finalPath);
-        setTotalCost(dist.has(GOAL_ID) ? dist.get(GOAL_ID)! : -1);
+        setTotalCost(finalCost);
+        if (finalCost > 0) {
+          setBestCost((prev) => (prev === null || finalCost > prev ? finalCost : prev));
+          if (finalCost >= MOVHEX_MAX_OPTIMAL_COST) {
+            unlockEgg('movhex-max');
+          }
+        }
         setRunning(false);
       }
     }, 38);
+  };
+
+  const fillWalls = () => {
+    if (running) return;
+    setCells((prev) =>
+      prev.map((c) => (c.id === START_ID || c.id === GOAL_ID ? c : { ...c, cost: 0 }))
+    );
+    setVisited([]);
+    setPath([]);
+    setTotalCost(null);
   };
 
   const reset = () => {
@@ -230,6 +251,15 @@ export const MovhexLab: React.FC = () => {
           >
             <Play className="w-3.5 h-3.5" />
             {running ? 'Exploring…' : 'Run Dijkstra'}
+          </button>
+          <button
+            type="button"
+            onClick={fillWalls}
+            disabled={running}
+            className="px-2.5 py-1.5 rounded-lg font-mono text-xs bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)] disabled:opacity-50 cursor-pointer"
+            title="Fill intermediate tiles with walls (helpful for carving custom labyrinths)"
+          >
+            Fill ×
           </button>
           <button
             type="button"
@@ -312,12 +342,23 @@ export const MovhexLab: React.FC = () => {
         <span className="text-[var(--fg-muted)]">
           Visited nodes: <strong className="text-[var(--fg)]">{visited.length}</strong>
         </span>
-        <span className="text-[var(--fg-muted)]">
-          Shortest cost:{' '}
-          <strong className={totalCost === -1 ? 'text-rose-500' : 'text-[var(--accent)]'}>
-            {totalCost === null ? '—' : totalCost === -1 ? 'UNREACHABLE' : totalCost}
-          </strong>
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          {bestCost !== null && (
+            <span className="text-[var(--fg-soft)]">
+              Best:{' '}
+              <strong className={bestCost >= MOVHEX_MAX_OPTIMAL_COST ? 'text-emerald-500' : 'text-[var(--fg)]'}>
+                {bestCost}
+                {bestCost >= MOVHEX_MAX_OPTIMAL_COST ? ' ★ OPTIMAL' : ''}
+              </strong>
+            </span>
+          )}
+          <span className="text-[var(--fg-muted)]">
+            Shortest cost:{' '}
+            <strong className={totalCost === -1 ? 'text-rose-500' : 'text-[var(--accent)]'}>
+              {totalCost === null ? '—' : totalCost === -1 ? 'UNREACHABLE' : totalCost}
+            </strong>
+          </span>
+        </div>
       </div>
     </div>
   );

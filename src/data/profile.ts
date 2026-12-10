@@ -975,6 +975,13 @@ export const EASTER_EGGS: EasterEggDef[] = [
     unlockedMessage: 'Semiprime factored! Shor’s period-finding subroutine collapsed cleanly.',
   },
   {
+    id: 'movhex-max',
+    title: 'Hex Labyrinth Master',
+    badge: 'Max Path',
+    hint: 'In the Movhex lab, turn off the Air Route and sculpt walls (×) and mountains (4) to engineer the highest possible finite Dijkstra shortest-path cost from S to G.',
+    unlockedMessage: 'Exact global optimum reached (cost 65 across 16 mountains + G) — only 2 symmetric snake-in-the-box paths achieve it out of 5.5 × 10¹⁵ board states!',
+  },
+  {
     id: 'root-hire',
     title: 'Root Access Granted',
     badge: 'sudo hire',
