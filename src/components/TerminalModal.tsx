@@ -39,8 +39,11 @@ export const TerminalModal: React.FC = () => {
     setTheme,
     setCvOpen,
     setActiveProject,
+    unlockedEggs,
     unlockEgg,
   } = useSite();
+
+  const quantumUnlocked = unlockedEggs.includes('konami');
 
   const [lines, setLines] = useState<TermLine[]>([
     { id: 1, kind: 'accent', text: 'SimoneOS v2026.12 — Interactive Shell (simonepellegatta.com)' },
@@ -191,11 +194,11 @@ export const TerminalModal: React.FC = () => {
               '  matrix              Run brief hex/qubit rain inside the terminal',
               '  awards              List honors & competitions',
               '  languages           Show spoken languages (CEFR)',
-              '  theme <mode>        Switch theme: light | dark | quantum',
+              `  theme <mode>        Switch theme: light | dark${quantumUnlocked ? ' | quantum' : ''}`,
               '  cv                  Open original CV PDF viewer',
               '  ctf                 View hidden Capture-The-Flag challenge',
               '  flag <SP{...}>      Submit a CTF flag',
-              '  sudo hire simone    Try root access',
+              '  sudo <cmd>          Run a privileged command',
               '  clear / exit        Clear or close shell',
             ].join('\n'),
           },
@@ -342,11 +345,25 @@ export const TerminalModal: React.FC = () => {
         break;
 
       case 'theme':
-        if (arg === 'light' || arg === 'dark' || arg === 'quantum') {
+        if (arg === 'light' || arg === 'dark') {
           setTheme(arg);
           pushLines([{ kind: 'accent', text: `Theme switched to "${arg}".` }]);
+        } else if (arg === 'quantum') {
+          if (quantumUnlocked) {
+            setTheme('quantum');
+            pushLines([{ kind: 'accent', text: 'Theme switched to "quantum".' }]);
+          } else {
+            pushLines([
+              { kind: 'error', text: '[LOCKED] Theme "quantum" is locked — unlock its secret first.' },
+            ]);
+          }
         } else {
-          pushLines([{ kind: 'error', text: 'Usage: theme light | dark | quantum' }]);
+          pushLines([
+            {
+              kind: 'error',
+              text: `Usage: theme light | dark${quantumUnlocked ? ' | quantum' : ''}`,
+            },
+          ]);
         }
         break;
 
@@ -404,7 +421,7 @@ export const TerminalModal: React.FC = () => {
           ]);
           unlockEgg('root-hire');
         } else {
-          pushLines([{ kind: 'output', text: 'visitor is not in the sudoers file. Try `sudo hire simone` 😉' }]);
+          pushLines([{ kind: 'output', text: 'visitor is not in the sudoers file. This incident will be reported.' }]);
         }
         break;
 

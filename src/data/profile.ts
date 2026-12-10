@@ -88,6 +88,7 @@ export interface EasterEggDef {
   badge: string;
   hint: string;
   unlockedMessage: string;
+  bonus?: boolean;
 }
 
 export const PROFILE = {
@@ -950,7 +951,7 @@ export const EASTER_EGGS: EasterEggDef[] = [
     id: 'ctf-flag',
     title: 'CTF Flag Hunter',
     badge: 'SP{...}',
-    hint: 'Inspect the HTML source or DevTools Console for a Base64 clue, then submit it in the Terminal (Ctrl+K) with `flag <value>`.',
+    hint: 'Find the Base64 clue in DevTools or page source, then run `flag <value>` in the shell.',
     unlockedMessage: 'Flag verified! True CTF spirit — Reply Challenge would be proud.',
   },
   {
@@ -976,10 +977,11 @@ export const EASTER_EGGS: EasterEggDef[] = [
   },
   {
     id: 'movhex-max',
-    title: 'Hex Labyrinth Master',
-    badge: 'Max Path',
-    hint: 'In the Movhex lab, turn off the Air Route and sculpt walls (×) and mountains (4) to engineer the highest possible finite Dijkstra shortest-path cost from S to G.',
-    unlockedMessage: 'Exact global optimum reached (cost 65 across 16 mountains + G) — only 2 symmetric snake-in-the-box paths achieve it out of 5.5 × 10¹⁵ board states!',
+    title: 'The Longest Short Way',
+    badge: '★ Bonus',
+    hint: 'Somewhere in a six-sided world, force a greedy explorer to take the costliest route that still arrives.',
+    unlockedMessage: 'Exact global optimum reached (cost 65 across 16 mountains + G) — 1 of only 2 optimal paths!',
+    bonus: true,
   },
   {
     id: 'root-hire',

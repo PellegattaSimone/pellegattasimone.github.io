@@ -128,10 +128,22 @@ export const CvPreviewModal: React.FC = () => {
    ========================================================================= */
 
 export const EasterEggModal: React.FC = () => {
-  const { eggModalOpen, setEggModalOpen, unlockedEggs, totalEggs, setTheme, theme } = useSite();
+  const {
+    eggModalOpen,
+    setEggModalOpen,
+    unlockedEggs,
+    unlockedCoreCount,
+    bonusUnlocked,
+    totalEggs,
+    setTheme,
+    theme,
+  } = useSite();
   const [revealedHints, setRevealedHints] = useState<string[]>([]);
 
-  const allUnlocked = unlockedEggs.length === totalEggs;
+  const coreEggs = EASTER_EGGS.filter((e) => !e.bonus);
+  const bonusEgg = EASTER_EGGS.find((e) => e.bonus);
+  const allCoreUnlocked = unlockedCoreCount === totalEggs;
+  const showBonus = Boolean(bonusEgg && (allCoreUnlocked || bonusUnlocked));
 
   return (
     <AnimatePresence>
@@ -157,7 +169,8 @@ export const EasterEggModal: React.FC = () => {
               <div>
                 <div className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[var(--accent-warm)] mb-1">
                   <Trophy className="w-4 h-4" />
-                  SECRET TROPHY CASE · {unlockedEggs.length}/{totalEggs} FOUND
+                  SECRET TROPHY CASE · {unlockedCoreCount}/{totalEggs} FOUND
+                  {bonusUnlocked ? ' + ★ BONUS' : ''}
                 </div>
                 <h3 className="font-display text-2xl font-bold text-[var(--fg)]">
                   Hidden Easter Eggs
@@ -177,18 +190,27 @@ export const EasterEggModal: React.FC = () => {
               </button>
             </div>
 
-            {allUnlocked && (
+            {allCoreUnlocked && (
               <div className="mt-5 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center gap-3">
                 <Sparkles className="w-6 h-6 text-emerald-500 shrink-0" />
                 <div className="text-xs sm:text-sm text-[var(--fg)]">
-                  <strong>All Secrets Found!</strong> You uncovered every hidden detail across
-                  simonepellegatta.com — feel free to mention it if you ever drop me a note.
+                  {bonusUnlocked ? (
+                    <>
+                      <strong>All 6/6 + Bonus Mastered!</strong> You cleared every single secret across
+                      simonepellegatta.com — feel free to mention it if you ever drop me a note.
+                    </>
+                  ) : (
+                    <>
+                      <strong>All 6/6 Secrets Found!</strong> You&rsquo;ve unlocked one final hidden{' '}
+                      <strong>Bonus Mission</strong> below.
+                    </>
+                  )}
                 </div>
               </div>
             )}
 
             <div className="mt-5 grid sm:grid-cols-2 gap-3">
-              {EASTER_EGGS.map((egg) => {
+              {coreEggs.map((egg) => {
                 const isUnlocked = unlockedEggs.includes(egg.id);
                 const hintVisible = revealedHints.includes(egg.id);
                 return (
@@ -231,6 +253,45 @@ export const EasterEggModal: React.FC = () => {
                 );
               })}
             </div>
+
+            {/* Secret Bonus Mission — revealed only after completing all 6/6 (or solving it early!) */}
+            {showBonus && bonusEgg && (
+              <div
+                className={`mt-4 p-4 rounded-2xl border ${
+                  bonusUnlocked
+                    ? 'bg-[var(--accent-warm-soft)] border-[var(--accent-warm)]/50'
+                    : 'bg-[var(--bg-subtle)] border-dashed border-[var(--accent-warm)]/55'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--accent-warm-soft)] border border-[var(--accent-warm)]/40 text-[var(--accent-warm)]">
+                    {bonusEgg.badge} · SECRET MISSION
+                  </span>
+                  {bonusUnlocked ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                  ) : (
+                    <Lock className="w-4 h-4 text-[var(--accent-warm)]" />
+                  )}
+                </div>
+                <h4 className="font-display font-bold text-sm text-[var(--fg)]">{bonusEgg.title}</h4>
+                {bonusUnlocked ? (
+                  <p className="text-xs text-[var(--fg-muted)] mt-1.5 leading-relaxed">
+                    {bonusEgg.unlockedMessage}
+                  </p>
+                ) : revealedHints.includes(bonusEgg.id) ? (
+                  <p className="text-xs text-[var(--fg-muted)] mt-1.5 leading-relaxed">{bonusEgg.hint}</p>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setRevealedHints((h) => [...h, bonusEgg.id])}
+                    className="mt-2 inline-flex items-center gap-1 font-mono text-[11px] text-[var(--accent-warm)] hover:underline cursor-pointer"
+                  >
+                    <Eye className="w-3 h-3" />
+                    Reveal hint
+                  </button>
+                )}
+              </div>
+            )}
 
             {unlockedEggs.includes('konami') && (
               <div className="mt-5 pt-4 border-t border-[var(--border)] flex items-center justify-between">

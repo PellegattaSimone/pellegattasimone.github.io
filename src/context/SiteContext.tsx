@@ -15,6 +15,8 @@ interface SiteContextValue {
   setTheme: (next: ThemeMode) => void;
   cycleTheme: () => void;
   unlockedEggs: string[];
+  unlockedCoreCount: number;
+  bonusUnlocked: boolean;
   unlockEgg: (id: string) => void;
   totalEggs: number;
   toasts: ToastItem[];
@@ -45,6 +47,9 @@ const KONAMI_SEQUENCE = [
   'b',
   'a',
 ];
+
+const CORE_EGGS = EASTER_EGGS.filter((e) => !e.bonus);
+const CORE_EGG_IDS = new Set(CORE_EGGS.map((e) => e.id));
 
 export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<ThemeMode>(() => {
@@ -166,7 +171,22 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } catch {
           // ignore
         }
-        pushToast(`Easter Egg Unlocked: ${def.title} (${next.length}/${EASTER_EGGS.length})`, def.unlockedMessage, 'egg');
+        const coreFound = next.filter((eggId) => CORE_EGG_IDS.has(eggId)).length;
+        if (def.bonus) {
+          pushToast(`Bonus Mission Completed: ${def.title} ★`, def.unlockedMessage, 'egg');
+        } else if (coreFound === CORE_EGGS.length && !next.includes('movhex-max')) {
+          pushToast(
+            `All ${CORE_EGGS.length}/${CORE_EGGS.length} Found — Bonus Unlocked!`,
+            `${def.unlockedMessage} Check the Trophy Case for a hidden Bonus Mission.`,
+            'egg'
+          );
+        } else {
+          pushToast(
+            `Easter Egg Unlocked: ${def.title} (${coreFound}/${CORE_EGGS.length})`,
+            def.unlockedMessage,
+            'egg'
+          );
+        }
         triggerConfetti();
         return next;
       });
@@ -215,7 +235,11 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
 
-      // Skip Konami tracking while typing in inputs
+      // Skip Konami tracking while the Easter Eggs modal is open or typing in inputs
+      if (eggModalOpen) {
+        konamiIndex.current = 0;
+        return;
+      }
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
@@ -236,14 +260,22 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeProject, cvOpen, eggModalOpen, setTheme, terminalOpen, unlockEgg]);
 
+  const unlockedCoreCount = useMemo(
+    () => unlockedEggs.filter((eggId) => CORE_EGG_IDS.has(eggId)).length,
+    [unlockedEggs]
+  );
+  const bonusUnlocked = unlockedEggs.includes('movhex-max');
+
   const value = useMemo<SiteContextValue>(
     () => ({
       theme,
       setTheme,
       cycleTheme,
       unlockedEggs,
+      unlockedCoreCount,
+      bonusUnlocked,
       unlockEgg,
-      totalEggs: EASTER_EGGS.length,
+      totalEggs: CORE_EGGS.length,
       toasts,
       pushToast,
       terminalOpen,
@@ -262,6 +294,8 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setTheme,
       cycleTheme,
       unlockedEggs,
+      unlockedCoreCount,
+      bonusUnlocked,
       unlockEgg,
       toasts,
       pushToast,

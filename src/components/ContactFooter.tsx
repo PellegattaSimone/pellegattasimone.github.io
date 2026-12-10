@@ -12,7 +12,7 @@ const TOPICS = [
 ];
 
 export const ContactFooter: React.FC = () => {
-  const { pushToast, setTerminalOpen, setEggModalOpen, unlockedEggs, totalEggs } = useSite();
+  const { pushToast, setTerminalOpen, setEggModalOpen, unlockedCoreCount, bonusUnlocked, totalEggs } = useSite();
   const [selectedTopic, setSelectedTopic] = useState(TOPICS[0]);
   const [copied, setCopied] = useState(false);
 
@@ -169,7 +169,8 @@ export const ContactFooter: React.FC = () => {
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[11px] bg-[var(--accent-warm-soft)] text-[var(--accent-warm)] cursor-pointer"
             >
               <Trophy className="w-3.5 h-3.5" />
-              Secrets {unlockedEggs.length}/{totalEggs}
+              Secrets {unlockedCoreCount}/{totalEggs}
+              {bonusUnlocked ? ' ★' : ''}
             </button>
           </div>
         </div>

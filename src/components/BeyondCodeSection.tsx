@@ -41,11 +41,23 @@ export const BeyondCodeSection: React.FC = () => {
   const [activeNote, setActiveNote] = useState<string | null>(null);
   const [notesPlayed, setNotesPlayed] = useState(0);
   const [playingRiff, setPlayingRiff] = useState(false);
+  const [supportsKeyboard, setSupportsKeyboard] = useState(false);
   const [keyboardEnabled, setKeyboardEnabled] = useState(false);
   const [voice, setVoice] = useState<SynthVoice>('piano');
   const [salsaStep, setSalsaStep] = useState(0);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px)');
+    const sync = () => {
+      setSupportsKeyboard(mq.matches);
+      if (!mq.matches) setKeyboardEnabled(false);
+    };
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const playTone = useCallback(
     (key: PianoKey) => {
@@ -119,9 +131,9 @@ export const BeyondCodeSection: React.FC = () => {
     [unlockEgg, voice]
   );
 
-  // Computer keyboard playability (A-K white keys, W/E/T/Y/U black keys)
+  // Computer keyboard playability (desktop only: A-K white keys, W/E/T/Y/U black keys)
   useEffect(() => {
-    if (!keyboardEnabled) return;
+    if (!supportsKeyboard || !keyboardEnabled) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       if (terminalOpen || activeProject || cvOpen || eggModalOpen) return;
@@ -136,7 +148,7 @@ export const BeyondCodeSection: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeProject, cvOpen, eggModalOpen, keyboardEnabled, playTone, terminalOpen]);
+  }, [activeProject, cvOpen, eggModalOpen, keyboardEnabled, playTone, supportsKeyboard, terminalOpen]);
 
   const playDemoRiff = () => {
     if (playingRiff) return;
@@ -188,19 +200,21 @@ export const BeyondCodeSection: React.FC = () => {
                 </span>
               </div>
 
-              <div className="flex flex-wrap gap-2 mb-5">
+              <div className="grid grid-cols-5 gap-1.5 mb-5">
                 {SPOKEN_LANGUAGES.map((lang, idx) => (
                   <button
                     key={lang.code}
                     type="button"
                     onClick={() => setLangIdx(idx)}
-                    className={`px-3 py-1.5 rounded-xl font-mono text-xs font-semibold border transition cursor-pointer ${
+                    className={`px-1.5 py-2 rounded-xl font-mono text-[11px] font-semibold border transition cursor-pointer text-center truncate ${
                       idx === langIdx
                         ? 'bg-[var(--btn-bg)] text-white border-[var(--btn-bg)] shadow-sm'
                         : 'bg-[var(--bg-subtle)] text-[var(--fg-muted)] border-[var(--border)] hover:text-[var(--fg)]'
                     }`}
+                    title={`${lang.name} (${lang.level})`}
                   >
-                    {lang.code} · {lang.name}
+                    <span className="sm:hidden">{lang.code}</span>
+                    <span className="hidden sm:inline">{lang.name}</span>
                   </button>
                 ))}
               </div>
@@ -263,19 +277,21 @@ export const BeyondCodeSection: React.FC = () => {
                   Web Audio Mini Piano
                 </span>
                 <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setKeyboardEnabled((v) => !v)}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold border transition cursor-pointer ${
-                      keyboardEnabled
-                        ? 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/40'
-                        : 'bg-[var(--bg-subtle)] text-[var(--fg-muted)] border-[var(--border)] hover:text-[var(--fg)]'
-                    }`}
-                    title="Enable playing keys with computer keyboard (A–K / W–U)"
-                  >
-                    <Keyboard className="w-3.5 h-3.5" />
-                    {keyboardEnabled ? 'Keys: ON' : 'Keys: OFF'}
-                  </button>
+                  {supportsKeyboard && (
+                    <button
+                      type="button"
+                      onClick={() => setKeyboardEnabled((v) => !v)}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold border transition cursor-pointer ${
+                        keyboardEnabled
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/40'
+                          : 'bg-[var(--bg-subtle)] text-[var(--fg-muted)] border-[var(--border)] hover:text-[var(--fg)]'
+                      }`}
+                      title="Enable playing keys with computer keyboard (A–K / W–U)"
+                    >
+                      <Keyboard className="w-3.5 h-3.5" />
+                      {keyboardEnabled ? 'Keys: ON' : 'Keys: OFF'}
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={playDemoRiff}
@@ -291,9 +307,11 @@ export const BeyondCodeSection: React.FC = () => {
               {/* Synth Voice Selector */}
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <p className="text-xs text-[var(--fg-muted)] m-0">
-                  {keyboardEnabled
+                  {supportsKeyboard && keyboardEnabled
                     ? 'Press A–K (white) & W, E, T, Y, U (black) on your keyboard!'
-                    : 'Pure Web Audio synthesis — click keys or enable Keyboard mode.'}
+                    : supportsKeyboard
+                      ? 'Pure Web Audio synthesis — click keys or enable Keyboard mode.'
+                      : 'Pure Web Audio synthesis — tap keys to play.'}
                 </p>
                 <div className="inline-flex rounded-lg bg-[var(--bg-subtle)] p-0.5 border border-[var(--border)] font-mono text-[10px]">
                   {(

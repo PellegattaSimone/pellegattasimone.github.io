@@ -15,7 +15,8 @@ export const Navbar: React.FC = () => {
   const {
     theme,
     cycleTheme,
-    unlockedEggs,
+    unlockedCoreCount,
+    bonusUnlocked,
     totalEggs,
     setTerminalOpen,
     setCvOpen,
@@ -128,11 +129,12 @@ export const Navbar: React.FC = () => {
             onClick={() => setEggModalOpen(true)}
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-[var(--accent-warm-soft)] text-[var(--accent-warm)] border border-[var(--accent-warm)]/25 hover:brightness-110 transition cursor-pointer"
             title="Easter Egg Trophy Hunter"
-            aria-label={`Easter eggs found: ${unlockedEggs.length} of ${totalEggs}`}
+            aria-label={`Easter eggs found: ${unlockedCoreCount} of ${totalEggs}${bonusUnlocked ? ' plus bonus mission' : ''}`}
           >
             <Trophy className="w-3.5 h-3.5" />
             <span>
-              {unlockedEggs.length}/{totalEggs}
+              {unlockedCoreCount}/{totalEggs}
+              {bonusUnlocked ? ' ★' : ''}
             </span>
           </button>
 
