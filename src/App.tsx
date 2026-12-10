@@ -14,6 +14,7 @@ import {
   ConfettiOverlay,
   CvPreviewModal,
   EasterEggModal,
+  PocketPadModal,
   ToastStack,
 } from './components/CvAndEggsModals';
 
@@ -45,6 +46,7 @@ export const App: React.FC = () => {
           <TerminalModal />
           <CvPreviewModal />
           <EasterEggModal />
+          <PocketPadModal />
           <ConfettiOverlay />
           <ToastStack />
         </div>

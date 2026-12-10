@@ -36,7 +36,7 @@ const ALL_KEYS: PianoKey[] = [...WHITE_KEYS, ...BLACK_KEYS];
 const KEY_BY_CHAR = new Map(ALL_KEYS.map((k) => [k.keyHint.toLowerCase(), k]));
 
 export const BeyondCodeSection: React.FC = () => {
-  const { unlockEgg, terminalOpen, activeProject, cvOpen, eggModalOpen } = useSite();
+  const { unlockEgg, terminalOpen, activeProject, cvOpen, eggModalOpen, pocketPadOpen } = useSite();
   const [langIdx, setLangIdx] = useState(0);
   const [activeNote, setActiveNote] = useState<string | null>(null);
   const [notesPlayed, setNotesPlayed] = useState(0);
@@ -136,7 +136,7 @@ export const BeyondCodeSection: React.FC = () => {
     if (!supportsKeyboard || !keyboardEnabled) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (terminalOpen || activeProject || cvOpen || eggModalOpen) return;
+      if (terminalOpen || activeProject || cvOpen || eggModalOpen || pocketPadOpen) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
@@ -148,7 +148,7 @@ export const BeyondCodeSection: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeProject, cvOpen, eggModalOpen, keyboardEnabled, playTone, supportsKeyboard, terminalOpen]);
+  }, [activeProject, cvOpen, eggModalOpen, keyboardEnabled, playTone, pocketPadOpen, supportsKeyboard, terminalOpen]);
 
   const playDemoRiff = () => {
     if (playingRiff) return;
@@ -168,9 +168,9 @@ export const BeyondCodeSection: React.FC = () => {
   const salsaBeats = ['1', '2', '3', '·', '5', '6', '7', '·'];
 
   return (
-    <section id="beyond" className="py-20 sm:py-24 border-b border-[var(--border)]">
+    <section id="beyond" className="py-16 sm:py-24 border-b border-[var(--border)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="mb-10">
+        <div className="mb-8 sm:mb-10">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent-warm)] font-semibold mb-2">
             Beyond Code
           </p>
@@ -188,7 +188,7 @@ export const BeyondCodeSection: React.FC = () => {
 
         <div className="grid lg:grid-cols-12 gap-6">
           {/* Spoken Languages Switcher */}
-          <div className="lg:col-span-6 min-w-0 surface-card rounded-3xl p-6 flex flex-col justify-between">
+          <div className="lg:col-span-6 min-w-0 surface-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 mb-4">
                 <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--accent)] font-bold">
@@ -206,7 +206,7 @@ export const BeyondCodeSection: React.FC = () => {
                     key={lang.code}
                     type="button"
                     onClick={() => setLangIdx(idx)}
-                    className={`px-1.5 py-2 rounded-xl font-mono text-[11px] font-semibold border transition cursor-pointer text-center truncate ${
+                    className={`px-1.5 py-2.5 sm:py-2 rounded-xl font-mono text-[11px] font-semibold border transition cursor-pointer text-center truncate ${
                       idx === langIdx
                         ? 'bg-[var(--btn-bg)] text-white border-[var(--btn-bg)] shadow-sm'
                         : 'bg-[var(--bg-subtle)] text-[var(--fg-muted)] border-[var(--border)] hover:text-[var(--fg)]'
@@ -269,7 +269,7 @@ export const BeyondCodeSection: React.FC = () => {
           </div>
 
           {/* Interactive Web Audio Mini Piano */}
-          <div className="lg:col-span-6 min-w-0 surface-card rounded-3xl p-6 flex flex-col justify-between">
+          <div className="lg:col-span-6 min-w-0 surface-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--accent-warm)] font-bold">
@@ -337,8 +337,8 @@ export const BeyondCodeSection: React.FC = () => {
                 </div>
               </div>
 
-              {/* Piano Keyboard */}
-              <div className="relative h-40 w-full select-none rounded-2xl overflow-hidden border border-[var(--border-strong)] bg-slate-900 p-1.5">
+              {/* Piano Keyboard — zero-latency pointer trigger for responsive thumb playing */}
+              <div className="relative h-44 sm:h-40 w-full select-none touch-none rounded-2xl overflow-hidden border border-[var(--border-strong)] bg-slate-900 p-1.5">
                 <div className="relative h-full w-full flex gap-1">
                   {WHITE_KEYS.map((k) => {
                     const isActive = activeNote === k.note;
@@ -346,8 +346,18 @@ export const BeyondCodeSection: React.FC = () => {
                       <button
                         key={k.note}
                         type="button"
-                        onClick={() => playTone(k)}
-                        className={`flex-1 h-full rounded-b-lg rounded-t-sm flex flex-col justify-end items-center pb-2 gap-0.5 transition-transform cursor-pointer border ${
+                        onPointerDown={(e) => {
+                          if (e.pointerType === 'mouse' && e.button !== 0) return;
+                          e.preventDefault();
+                          playTone(k);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            playTone(k);
+                          }
+                        }}
+                        className={`flex-1 h-full rounded-b-lg rounded-t-sm flex flex-col justify-end items-center pb-2 gap-0.5 transition-transform cursor-pointer touch-none border ${
                           isActive
                             ? 'bg-sky-200 border-sky-400 translate-y-[2px]'
                             : 'bg-white hover:bg-slate-50 border-slate-300'
@@ -371,9 +381,19 @@ export const BeyondCodeSection: React.FC = () => {
                       <button
                         key={k.note}
                         type="button"
-                        onClick={() => playTone(k)}
+                        onPointerDown={(e) => {
+                          if (e.pointerType === 'mouse' && e.button !== 0) return;
+                          e.preventDefault();
+                          playTone(k);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            playTone(k);
+                          }
+                        }}
                         style={{ left: `${k.leftPct}%` }}
-                        className={`absolute top-0 w-[8.2%] h-[60%] rounded-b-md z-10 flex items-end justify-center pb-1.5 transition-transform cursor-pointer border border-slate-950 ${
+                        className={`absolute top-0 w-[9.4%] sm:w-[8.2%] h-[60%] rounded-b-md z-10 flex items-end justify-center pb-1.5 transition-transform cursor-pointer touch-none border border-slate-950 ${
                           isActive
                             ? 'bg-sky-500 translate-y-[2px]'
                             : 'bg-slate-900 hover:bg-slate-800'

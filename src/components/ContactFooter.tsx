@@ -31,9 +31,9 @@ export const ContactFooter: React.FC = () => {
 
   return (
     <>
-      <section id="contact" className="py-20 sm:py-24">
+      <section id="contact" className="py-16 sm:py-24">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="surface-card rounded-3xl p-7 sm:p-11 relative overflow-hidden">
+          <div className="surface-card rounded-3xl p-5 sm:p-11 relative overflow-hidden">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -right-24 -top-24 w-80 h-80 rounded-full blur-3xl opacity-15"
@@ -83,10 +83,10 @@ export const ContactFooter: React.FC = () => {
               <div className="lg:col-span-5 min-w-0 space-y-3">
                 <a
                   href={mailtoHref}
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl font-semibold text-sm bg-[var(--btn-bg)] text-white shadow-md hover:brightness-110 transition"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3.5 rounded-2xl font-semibold text-sm text-center bg-[var(--btn-bg)] text-white shadow-md hover:brightness-110 transition"
                 >
-                  <Send className="w-4 h-4" />
-                  Email Simone ({selectedTopic.label})
+                  <Send className="w-4 h-4 shrink-0" />
+                  <span>Email Simone ({selectedTopic.label})</span>
                 </a>
 
                 <button
@@ -158,15 +158,16 @@ export const ContactFooter: React.FC = () => {
             <button
               type="button"
               onClick={() => setTerminalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[11px] bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--accent)] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:py-1 rounded-lg font-mono text-[11px] bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--accent)] cursor-pointer"
             >
               <Terminal className="w-3.5 h-3.5" />
-              Press ⌘K for Shell
+              <span className="sm:hidden">Open Shell</span>
+              <span className="hidden sm:inline">Press ⌘K for Shell</span>
             </button>
             <button
               type="button"
               onClick={() => setEggModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[11px] bg-[var(--accent-warm-soft)] text-[var(--accent-warm)] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:py-1 rounded-lg font-mono text-[11px] bg-[var(--accent-warm-soft)] text-[var(--accent-warm)] cursor-pointer"
             >
               <Trophy className="w-3.5 h-3.5" />
               Secrets {unlockedCoreCount}/{totalEggs}

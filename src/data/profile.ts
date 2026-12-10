@@ -944,14 +944,14 @@ export const EASTER_EGGS: EasterEggDef[] = [
     id: 'konami',
     title: 'Quantum Overdrive',
     badge: '↑↑↓↓←→←→BA',
-    hint: 'Enter the classic Konami Code on your keyboard anywhere on the site.',
+    hint: 'Enter the classic cheat code via keyboard, swipes (+ 2 taps), or hold the theme button.',
     unlockedMessage: 'Konami Code accepted! Secret Quantum Overdrive theme unlocked.',
   },
   {
     id: 'ctf-flag',
     title: 'CTF Flag Hunter',
     badge: 'SP{...}',
-    hint: 'Find the Base64 clue in DevTools or page source, then run `flag <value>` in the shell.',
+    hint: 'Check page source (or `cat index.html` in the shell) for Base64, then run `flag <value>`.',
     unlockedMessage: 'Flag verified! True CTF spirit — Reply Challenge would be proud.',
   },
   {
@@ -987,7 +987,7 @@ export const EASTER_EGGS: EasterEggDef[] = [
     id: 'root-hire',
     title: 'Root Access Granted',
     badge: 'sudo hire',
-    hint: 'Open the built-in shell (Ctrl+K / Cmd+K) and try an ambitious sudo command.',
+    hint: 'Open the built-in shell (`>_` or Ctrl+K) and try an ambitious sudo command.',
     unlockedMessage: 'sudo hire simone -> exit code 0. Espresso & onboarding ready!',
   },
 ];

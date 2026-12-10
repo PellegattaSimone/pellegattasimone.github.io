@@ -12,6 +12,32 @@ interface TermLine {
 
 const SECRET_FLAG = 'SP{m3t4l_t0_qu4ntum_2026}';
 
+const HTML_HEAD_SNIPPET = [
+  '<!doctype html>',
+  '<html lang="en">',
+  '  <head>',
+  '    <meta charset="UTF-8" />',
+  '    <!--',
+  '      Hello curious inspector!',
+  '      Looking for a CTF flag? Clue:',
+  '      Base64 -> U1B7bTN0NGxfdDBfcXU0bnR1bV8yMDI2fQ==',
+  '      Decode it (e.g. `base64 -d <clue>`) and run:',
+  '      > flag <decoded_flag>',
+  '    -->',
+  '    <title>Simone Pellegatta — Cloud, HPC & Quantum</title>',
+  '  </head>',
+].join('\n');
+
+function decodeBase64Token(token: string): string | null {
+  const cleaned = token.trim().replace(/^['"]|['"]$/g, '');
+  if (!cleaned) return null;
+  try {
+    return window.atob(cleaned);
+  } catch {
+    return null;
+  }
+}
+
 const COMMAND_POOL = [
   'neofetch',
   'whoami',
@@ -68,6 +94,7 @@ export const TerminalModal: React.FC = () => {
     setTerminalOpen,
     setTheme,
     setCvOpen,
+    setPocketPadOpen,
     setActiveProject,
     unlockedEggs,
     unlockEgg,
@@ -205,6 +232,18 @@ export const TerminalModal: React.FC = () => {
     setHistIdx(-1);
     pushLines([{ kind: 'input', text: `visitor@simone:~$ ${cmd}` }]);
 
+    // Support `echo <b64> | base64 -d` pipelines for mobile CTF players
+    const pipeMatch = cmd.match(/^echo\s+(.+?)\s*\|\s*base64\s+(?:-d|-D|--decode)\s*$/i);
+    if (pipeMatch) {
+      const decoded = decodeBase64Token(pipeMatch[1]);
+      if (decoded !== null) {
+        pushLines([{ kind: 'accent', text: decoded }]);
+      } else {
+        pushLines([{ kind: 'error', text: 'base64: invalid input' }]);
+      }
+      return;
+    }
+
     const parts = cmd.split(/\s+/);
     const base = parts[0].toLowerCase();
     const arg = parts.slice(1).join(' ');
@@ -266,15 +305,93 @@ export const TerminalModal: React.FC = () => {
 
       case 'ls':
       case 'projects':
-        pushLines([
-          {
-            kind: 'output',
-            text: PROJECTS.map(
-              (p) => `  ${p.id.padEnd(18)} [${p.year}] ${p.title} ${p.labType ? '(LAB)' : ''}`
-            ).join('\n'),
-          },
-          { kind: 'accent', text: 'Tip: run `open talonis` or `open movhex` to launch a live lab!' },
-        ]);
+        if (base === 'ls' && arg.trim().startsWith('-')) {
+          pushLines([
+            {
+              kind: 'output',
+              text: [
+                'drwxr-xr-x  visitor  staff   .',
+                'drwxr-xr-x  root     staff   ..',
+                '-rw-r--r--  simone   staff   index.html',
+                '-rw-r--r--  simone   staff   robots.txt',
+                '-rw-r--r--  simone   staff   llms.txt',
+                '-rw-r--r--  simone   staff   Simone_Pellegatta_CV.pdf',
+                'drwxr-xr-x  simone   staff   projects/',
+              ].join('\n'),
+            },
+            { kind: 'accent', text: 'Tip: run `cat index.html` to inspect the page source or `projects` for labs.' },
+          ]);
+        } else {
+          pushLines([
+            {
+              kind: 'output',
+              text: PROJECTS.map(
+                (p) => `  ${p.id.padEnd(18)} [${p.year}] ${p.title} ${p.labType ? '(LAB)' : ''}`
+              ).join('\n'),
+            },
+            { kind: 'accent', text: 'Tip: run `open talonis` or `open movhex` to launch a live lab!' },
+          ]);
+        }
+        break;
+
+      case 'cat':
+      case 'head':
+      case 'curl':
+      case 'view-source': {
+        const target = arg.trim().toLowerCase();
+        if (
+          base === 'view-source' ||
+          (base === 'curl' && (!target || target.includes('simonepellegatta.com') || target.startsWith('-'))) ||
+          target === 'index.html' ||
+          target === './index.html' ||
+          target === '/index.html'
+        ) {
+          pushLines([{ kind: 'output', text: HTML_HEAD_SNIPPET }]);
+        } else if (target === 'robots.txt' || target === './robots.txt') {
+          pushLines([
+            {
+              kind: 'output',
+              text: 'User-agent: *\nAllow: /\nSitemap: https://simonepellegatta.com/sitemap.xml',
+            },
+          ]);
+        } else if (target === 'llms.txt' || target === './llms.txt') {
+          pushLines([
+            {
+              kind: 'output',
+              text: '# Simone Pellegatta (simonepellegatta.com)\n> Double M.Sc. Cloud & HPC (PoliMi × Aalto) · Co-Founder @ Talonis',
+            },
+          ]);
+        } else if (!target) {
+          pushLines([{ kind: 'error', text: `Usage: ${base} <file>  (try \`cat index.html\`)` }]);
+        } else {
+          pushLines([{ kind: 'error', text: `${base}: ${arg}: No such file or directory` }]);
+        }
+        break;
+      }
+
+      case 'base64':
+      case 'atob': {
+        const tokens = parts.slice(1).filter((t) => !['-d', '-D', '--decode'].includes(t));
+        const hasDecodeFlag = base === 'atob' || parts.slice(1).some((t) => ['-d', '-D', '--decode'].includes(t));
+        if (!tokens.length || !hasDecodeFlag) {
+          pushLines([{ kind: 'error', text: 'Usage: base64 -d <encoded_string>' }]);
+        } else {
+          const decoded = decodeBase64Token(tokens.join(''));
+          if (decoded !== null) {
+            pushLines([{ kind: 'accent', text: decoded }]);
+          } else {
+            pushLines([{ kind: 'error', text: 'base64: invalid Base64 input' }]);
+          }
+        }
+        break;
+      }
+
+      case 'pad':
+      case 'gamepad':
+      case 'controller':
+        pushLines([{ kind: 'accent', text: 'Launching SP-80 Pocket Pad…' }]);
+        setTerminalOpen(false);
+        setPocketPadOpen(true);
         break;
 
       case 'open': {
@@ -411,9 +528,9 @@ export const TerminalModal: React.FC = () => {
             text: [
               '[CTF MISSION #01]',
               'A Base64-encoded flag is hidden inside this page’s HTML source comment AND DevTools Console.',
-              '1. Inspect page source or open DevTools Console (F12)',
-              '2. Decode the Base64 string',
-              '3. Submit it here via: flag SP{...}',
+              '1. Inspect page source / DevTools — or run `cat index.html` right here',
+              '2. Decode the Base64 clue (e.g. `base64 -d <clue>`)',
+              '3. Submit it via: flag SP{...}',
             ].join('\n'),
           },
         ]);
@@ -432,7 +549,7 @@ export const TerminalModal: React.FC = () => {
           pushLines([
             {
               kind: 'error',
-              text: '❌ Incorrect flag. Hint: run `ctf` or inspect the DevTools Console / HTML source.',
+              text: '❌ Incorrect flag. Hint: run `ctf` or inspect `cat index.html`.',
             },
           ]);
         }
@@ -488,48 +605,48 @@ export const TerminalModal: React.FC = () => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={() => setTerminalOpen(false)}
-          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-label="SimoneOS Interactive Terminal"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 12 }}
+            initial={{ opacity: 0, scale: 0.96, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 10 }}
+            exit={{ opacity: 0, scale: 0.96, y: 14 }}
             transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-3xl rounded-2xl overflow-hidden border border-slate-700/80 bg-[#060a12] text-slate-100 shadow-2xl flex flex-col max-h-[82vh]"
+            className="relative w-full max-w-3xl rounded-t-2xl sm:rounded-2xl overflow-hidden border-t sm:border border-slate-700/80 bg-[#060a12] text-slate-100 shadow-2xl flex flex-col max-h-[85dvh] sm:max-h-[82dvh]"
           >
             {/* Terminal Titlebar */}
-            <div className="px-4 py-3 bg-[#0c1322] border-b border-slate-800 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-full bg-rose-500/85" />
-                <span className="h-3 w-3 rounded-full bg-amber-400/85" />
-                <span className="h-3 w-3 rounded-full bg-emerald-400/85" />
-                <span className="ml-2 inline-flex items-center gap-1.5 font-mono text-xs text-slate-300">
-                  <Terminal className="w-3.5 h-3.5 text-sky-400" />
-                  visitor@simonepellegatta.com: ~
+            <div className="px-4 py-3 bg-[#0c1322] border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="h-3 w-3 rounded-full bg-rose-500/85 shrink-0" />
+                <span className="h-3 w-3 rounded-full bg-amber-400/85 shrink-0" />
+                <span className="h-3 w-3 rounded-full bg-emerald-400/85 shrink-0" />
+                <span className="ml-1.5 inline-flex items-center gap-1.5 font-mono text-xs text-slate-300 truncate">
+                  <Terminal className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                  <span className="truncate">visitor@simonepellegatta.com: ~</span>
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setTerminalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                className="h-8 w-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center shrink-0 cursor-pointer"
                 aria-label="Close terminal"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Quick Command Chips */}
-            <div className="px-4 py-2 bg-[#080e1a] border-b border-slate-800/80 flex flex-wrap gap-1.5">
+            {/* Quick Command Chips — horizontal swipe strip on mobile */}
+            <div className="px-4 py-2 bg-[#080e1a] border-b border-slate-800/80 flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar gap-1.5 shrink-0">
               {suggestions.chips.map((cmd) => (
                 <button
                   key={cmd}
                   type="button"
                   onClick={() => runCommand(cmd)}
-                  className="px-2 py-0.5 rounded-md font-mono text-[11px] bg-slate-800/80 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 border border-slate-700/80 transition cursor-pointer"
+                  className="shrink-0 px-2.5 py-1 sm:px-2 sm:py-0.5 rounded-md font-mono text-[11px] bg-slate-800/80 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 border border-slate-700/80 transition cursor-pointer"
                 >
                   {cmd}
                 </button>
@@ -538,7 +655,7 @@ export const TerminalModal: React.FC = () => {
 
             {/* Output Scrollback + Optional Matrix Overlay */}
             <div
-              className="relative flex-1 overflow-y-auto p-4 font-mono text-xs sm:text-[13px] leading-relaxed space-y-2 min-h-[260px]"
+              className="relative flex-1 overflow-y-auto p-3.5 sm:p-4 font-mono text-xs sm:text-[13px] leading-relaxed space-y-2 min-h-[200px] sm:min-h-[260px]"
               onClick={() => inputRef.current?.focus()}
             >
               {matrixActive && (
@@ -574,9 +691,9 @@ export const TerminalModal: React.FC = () => {
                 runCommand(input);
                 setInput('');
               }}
-              className="px-4 py-3 bg-[#0a101d] border-t border-slate-800 flex items-center gap-2 font-mono text-xs sm:text-sm"
+              className="px-3.5 sm:px-4 py-3 safe-form-bottom bg-[#0a101d] border-t border-slate-800 flex items-center gap-2 font-mono shrink-0"
             >
-              <span className="text-emerald-400 font-bold shrink-0">
+              <span className="text-emerald-400 font-bold text-xs sm:text-sm shrink-0">
                 {benchState === 'go'
                   ? 'GO! >'
                   : benchState === 'waiting'
@@ -612,8 +729,11 @@ export const TerminalModal: React.FC = () => {
                     ? 'Press Enter when SIGNAL: GO! appears…'
                     : `Type a command (try ${suggestions.placeholders.map((c) => `\`${c}\``).join(', ')})…`
                 }
-                className="flex-1 bg-transparent text-white placeholder-slate-500 focus:outline-none"
+                className="flex-1 min-w-0 bg-transparent text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none"
                 autoComplete="off"
+                autoCapitalize="off"
+                autoCorrect="off"
+                enterKeyHint="send"
                 spellCheck={false}
               />
             </form>

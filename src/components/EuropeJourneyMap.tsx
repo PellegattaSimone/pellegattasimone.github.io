@@ -55,10 +55,10 @@ export const EuropeJourneyMap: React.FC = () => {
   };
 
   return (
-    <section id="journey" className="py-20 sm:py-24 border-b border-[var(--border)]">
+    <section id="journey" className="py-16 sm:py-24 border-b border-[var(--border)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         {/* Section Heading */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)] font-semibold mb-2">
               European Mobility &amp; Passport
@@ -70,7 +70,7 @@ export const EuropeJourneyMap: React.FC = () => {
               </span>
             </h2>
             <p className="text-[var(--fg-muted)] mt-2 max-w-2xl text-sm sm:text-base">
-              Click any European beacon or play the chronological route to trace my journey from Oggiono &amp; Milan
+              Tap any European beacon or play the chronological route to trace my journey from Oggiono &amp; Milan
               through Mallorca, Luxembourg, Pisa, Delft, Patras, and up to Helsinki/Espoo.
             </p>
           </div>
@@ -200,6 +200,8 @@ export const EuropeJourneyMap: React.FC = () => {
                         }
                       }}
                     >
+                      {/* Generous invisible touch hit-area for thumb accuracy on mobile */}
+                      <circle r="19" fill="transparent" />
                       {isActive && (
                         <circle
                           r="17"
@@ -244,8 +246,8 @@ export const EuropeJourneyMap: React.FC = () => {
               </svg>
             </div>
 
-            {/* Quick Stop Pills */}
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            {/* Quick Stop Pills — horizontal swipe strip on mobile */}
+            <div className="mt-3 flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar gap-1.5 pb-1">
               {ordered.map((stop, idx) => (
                 <button
                   key={stop.id}
@@ -254,7 +256,7 @@ export const EuropeJourneyMap: React.FC = () => {
                     setPlaying(false);
                     setSelectedIdx(idx);
                   }}
-                  className={`px-2.5 py-1 rounded-lg font-mono text-[11px] transition cursor-pointer border ${
+                  className={`shrink-0 px-2.5 py-1.5 sm:py-1 rounded-lg font-mono text-[11px] transition cursor-pointer border ${
                     idx === selectedIdx
                       ? 'bg-[var(--accent)] text-white border-[var(--accent)] font-semibold'
                       : 'bg-[var(--bg-subtle)] text-[var(--fg-muted)] border-[var(--border)] hover:text-[var(--fg)]'
@@ -330,7 +332,7 @@ export const EuropeJourneyMap: React.FC = () => {
                         setPlaying(false);
                         setSelectedIdx((i) => (i - 1 + ordered.length) % ordered.length);
                       }}
-                      className="inline-flex items-center justify-center h-9 w-9 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg)] hover:border-[var(--accent)] transition cursor-pointer"
+                      className="inline-flex items-center justify-center h-10 w-10 sm:h-9 sm:w-9 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg)] hover:border-[var(--accent)] transition cursor-pointer"
                       aria-label="Previous stop"
                     >
                       <ChevronLeft className="w-4 h-4" />
@@ -341,7 +343,7 @@ export const EuropeJourneyMap: React.FC = () => {
                         setPlaying(false);
                         setSelectedIdx((i) => (i + 1) % ordered.length);
                       }}
-                      className="inline-flex items-center justify-center h-9 w-9 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg)] hover:border-[var(--accent)] transition cursor-pointer"
+                      className="inline-flex items-center justify-center h-10 w-10 sm:h-9 sm:w-9 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg)] hover:border-[var(--accent)] transition cursor-pointer"
                       aria-label="Next stop"
                     >
                       <ChevronRight className="w-4 h-4" />

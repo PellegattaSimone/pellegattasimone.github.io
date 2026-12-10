@@ -86,7 +86,7 @@ export const ProjectsSection: React.FC = () => {
       whileHover={{ y: -3 }}
       transition={{ duration: 0.2 }}
       onClick={() => setActiveProject(project)}
-      className="group surface-card surface-card-interactive rounded-2xl p-6 flex flex-col justify-between cursor-pointer"
+      className="group surface-card surface-card-interactive rounded-2xl p-5 sm:p-6 flex flex-col justify-between cursor-pointer"
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
@@ -148,10 +148,10 @@ export const ProjectsSection: React.FC = () => {
   );
 
   return (
-    <section id="projects" className="py-20 sm:py-24 border-b border-[var(--border)]">
+    <section id="projects" className="py-16 sm:py-24 border-b border-[var(--border)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         {/* Header & Filter */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)] font-semibold mb-2">
               Engineering &amp; Interactive Labs
@@ -169,14 +169,14 @@ export const ProjectsSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Category Filter Tabs */}
-        <div className="flex flex-wrap gap-2 mb-8">
+        {/* Category Filter Tabs — horizontal swipe strip on mobile */}
+        <div className="flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar gap-2 -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 mb-7 sm:mb-8">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+              className={`shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
                 category === cat
                   ? 'bg-[var(--btn-bg)] text-white border-[var(--btn-bg)] shadow-sm'
                   : 'bg-[var(--bg-elevated)] text-[var(--fg-muted)] border-[var(--border)] hover:text-[var(--fg)] hover:border-[var(--border-strong)]'
@@ -257,18 +257,18 @@ export const ProjectsSection: React.FC = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setActiveProject(null)}
-            className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+            className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto"
             role="dialog"
             aria-modal="true"
             aria-labelledby="project-modal-title"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 16 }}
+              initial={{ opacity: 0, scale: 0.96, y: 18 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              exit={{ opacity: 0, scale: 0.96, y: 14 }}
               transition={{ duration: 0.22 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl surface-card p-6 sm:p-8"
+              className="w-full max-w-3xl max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl surface-card p-5 sm:p-8 safe-bottom"
             >
               {/* Modal Header */}
               <div className="flex items-start justify-between gap-4 pb-5 border-b border-[var(--border)]">
@@ -328,7 +328,7 @@ export const ProjectsSection: React.FC = () => {
 
               {/* Interactive Playground Box */}
               {activeProject.labType && (
-                <div className="mt-6 p-4 sm:p-5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg)]">
+                <div className="mt-5 sm:mt-6 p-3.5 sm:p-5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg)]">
                   <div className="flex items-center gap-2 mb-3">
                     <FlaskConical className="w-4 h-4 text-[var(--accent-warm)]" />
                     <span className="font-mono text-xs uppercase tracking-wider font-bold text-[var(--fg)]">

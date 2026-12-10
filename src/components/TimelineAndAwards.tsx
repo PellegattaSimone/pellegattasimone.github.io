@@ -19,10 +19,10 @@ export const TimelineAndAwards: React.FC = () => {
   };
 
   return (
-    <section id="timeline" className="py-20 sm:py-24 border-b border-[var(--border)]">
+    <section id="timeline" className="py-16 sm:py-24 border-b border-[var(--border)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         {/* Timeline Header & Filter */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)] font-semibold mb-2">
               Education &amp; Experience
@@ -35,13 +35,13 @@ export const TimelineAndAwards: React.FC = () => {
             </h2>
           </div>
 
-          <div className="inline-flex flex-wrap gap-1.5 p-1 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] self-start">
+          <div className="inline-flex max-w-full overflow-x-auto no-scrollbar flex-nowrap sm:flex-wrap gap-1.5 p-1 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] self-start">
             {(['All', 'Academic', 'Engineering', 'Leadership'] as FilterKind[]).map((tab) => (
               <button
                 key={tab}
                 type="button"
                 onClick={() => setFilter(tab)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   filter === tab
                     ? 'bg-[var(--bg-elevated)] text-[var(--accent)] shadow-sm border border-[var(--border)]'
                     : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
@@ -54,7 +54,7 @@ export const TimelineAndAwards: React.FC = () => {
         </div>
 
         {/* Timeline Cards */}
-        <div className="relative pl-6 sm:pl-8 border-l-2 border-[var(--border)] space-y-5 mb-20">
+        <div className="relative pl-6 sm:pl-8 border-l-2 border-[var(--border)] space-y-5 mb-14 sm:mb-20">
           {visibleTimeline.map((entry) => (
             <motion.article
               key={entry.id}

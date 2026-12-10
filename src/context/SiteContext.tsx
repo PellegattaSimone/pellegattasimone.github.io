@@ -27,6 +27,8 @@ interface SiteContextValue {
   setCvOpen: (open: boolean) => void;
   eggModalOpen: boolean;
   setEggModalOpen: (open: boolean) => void;
+  pocketPadOpen: boolean;
+  setPocketPadOpen: (open: boolean) => void;
   activeProject: ProjectItem | null;
   setActiveProject: (project: ProjectItem | null) => void;
   triggerConfetti: () => void;
@@ -47,6 +49,8 @@ const KONAMI_SEQUENCE = [
   'b',
   'a',
 ];
+
+const TOUCH_KONAMI_SEQUENCE = ['U', 'U', 'D', 'D', 'L', 'R', 'L', 'R', 'T', 'T'];
 
 const CORE_EGGS = EASTER_EGGS.filter((e) => !e.bonus);
 const CORE_EGG_IDS = new Set(CORE_EGGS.map((e) => e.id));
@@ -77,6 +81,7 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [cvOpen, setCvOpen] = useState(false);
   const [eggModalOpen, setEggModalOpen] = useState(false);
+  const [pocketPadOpen, setPocketPadOpen] = useState(false);
   const [activeProjectState, setActiveProjectState] = useState<ProjectItem | null>(() => {
     try {
       const m = window.location.hash.match(/^#lab=([a-z0-9-]+)$/i);
@@ -125,6 +130,8 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const toastCounter = useRef(0);
   const konamiIndex = useRef(0);
+  const touchKonamiIndex = useRef(0);
+  const touchStartRef = useRef<{ x: number; y: number; t: number; multi: boolean } | null>(null);
 
   const pushToast = useCallback((title: string, description?: string, tone: ToastItem['tone'] = 'info') => {
     const id = ++toastCounter.current;
@@ -216,30 +223,24 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
   }, []);
 
-  // Global hotkeys: Ctrl/Cmd+K for Terminal, Escape to close modals, Konami code
+  // Global hotkeys: Ctrl/Cmd+K for Terminal, Escape to close modals, Konami code (allowed everywhere outside text inputs!)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      // Command palette / terminal toggle
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setTerminalOpen((o) => !o);
         return;
       }
 
-      // Escape closes open overlays
       if (e.key === 'Escape') {
-        if (activeProject) setActiveProject(null);
+        if (pocketPadOpen) setPocketPadOpen(false);
+        else if (activeProject) setActiveProject(null);
         else if (terminalOpen) setTerminalOpen(false);
         else if (cvOpen) setCvOpen(false);
         else if (eggModalOpen) setEggModalOpen(false);
         return;
       }
 
-      // Skip Konami tracking while the Easter Eggs modal is open or typing in inputs
-      if (eggModalOpen) {
-        konamiIndex.current = 0;
-        return;
-      }
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
@@ -258,7 +259,75 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeProject, cvOpen, eggModalOpen, setTheme, terminalOpen, unlockEgg]);
+  }, [activeProject, cvOpen, eggModalOpen, pocketPadOpen, setActiveProject, setTheme, terminalOpen, unlockEgg]);
+
+  // Mobile Touch-Swipe Konami Detector: ↑ ↑ ↓ ↓ ← → ← → + Tap Tap (allowed on mission page too!)
+  useEffect(() => {
+    const onTouchStart = (e: TouchEvent) => {
+      if (pocketPadOpen) return;
+      if (e.touches.length > 1) {
+        if (touchStartRef.current) touchStartRef.current.multi = true;
+        return;
+      }
+      const t = e.touches[0];
+      touchStartRef.current = { x: t.clientX, y: t.clientY, t: Date.now(), multi: false };
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 1 && touchStartRef.current) {
+        touchStartRef.current.multi = true;
+      }
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+      if (!start || start.multi || pocketPadOpen) return;
+
+      const changed = e.changedTouches[0];
+      if (!changed) return;
+
+      const dx = changed.clientX - start.x;
+      const dy = changed.clientY - start.y;
+      const dt = Date.now() - start.t;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+
+      let token: string | null = null;
+      if (absX < 16 && absY < 16 && dt < 350) {
+        token = 'T';
+      } else if (dt < 900 && Math.max(absX, absY) >= 34) {
+        if (absY > absX * 1.25) {
+          token = dy < 0 ? 'U' : 'D';
+        } else if (absX > absY * 1.25) {
+          token = dx < 0 ? 'L' : 'R';
+        }
+      }
+
+      if (!token) return;
+
+      const expected = TOUCH_KONAMI_SEQUENCE[touchKonamiIndex.current];
+      if (token === expected) {
+        touchKonamiIndex.current += 1;
+        if (touchKonamiIndex.current === TOUCH_KONAMI_SEQUENCE.length) {
+          touchKonamiIndex.current = 0;
+          setTheme('quantum');
+          unlockEgg('konami');
+        }
+      } else {
+        touchKonamiIndex.current = token === TOUCH_KONAMI_SEQUENCE[0] ? 1 : 0;
+      }
+    };
+
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+    };
+  }, [pocketPadOpen, setTheme, unlockEgg]);
 
   const unlockedCoreCount = useMemo(
     () => unlockedEggs.filter((eggId) => CORE_EGG_IDS.has(eggId)).length,
@@ -284,6 +353,8 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setCvOpen,
       eggModalOpen,
       setEggModalOpen,
+      pocketPadOpen,
+      setPocketPadOpen,
       activeProject,
       setActiveProject,
       triggerConfetti,
@@ -302,7 +373,9 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
       terminalOpen,
       cvOpen,
       eggModalOpen,
+      pocketPadOpen,
       activeProject,
+      setActiveProject,
       triggerConfetti,
       confettiBurstId,
     ]

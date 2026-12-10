@@ -265,7 +265,7 @@ export const Hero: React.FC = () => {
   return (
     <section
       id="top"
-      className="relative pt-24 pb-16 sm:pt-32 sm:pb-24 overflow-hidden border-b border-[var(--border)]"
+      className="relative pt-20 pb-12 sm:pt-32 sm:pb-24 overflow-hidden border-b border-[var(--border)]"
       onMouseMove={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         pointerRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
@@ -292,7 +292,7 @@ export const Hero: React.FC = () => {
           initial={{ opacity: 0.92, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          className="inline-flex flex-wrap items-center gap-x-3 gap-y-1.5 max-w-full px-3.5 py-1.5 rounded-2xl sm:rounded-full bg-[var(--bg-elevated)]/90 border border-[var(--border)] shadow-sm mb-8 text-[11px] sm:text-xs font-mono"
+          className="inline-flex flex-wrap items-center gap-x-3 gap-y-1.5 max-w-full px-3.5 py-1.5 rounded-2xl sm:rounded-full bg-[var(--bg-elevated)]/90 border border-[var(--border)] shadow-sm mb-6 sm:mb-8 text-[11px] sm:text-xs font-mono"
         >
           <span className="inline-flex items-center gap-2 text-[var(--fg)] font-semibold">
             <span className="relative flex h-2 w-2">
@@ -321,16 +321,16 @@ export const Hero: React.FC = () => {
               <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.2em] text-[var(--accent)] font-semibold mb-3">
                 Cloud · High-Performance Computing · Quantum
               </p>
-              <h1 className="font-display text-4xl sm:text-6xl font-bold tracking-tight leading-[1.05] text-[var(--fg)]">
+              <h1 className="font-display text-[2.15rem] sm:text-6xl font-bold tracking-tight leading-[1.06] text-[var(--fg)]">
                 Simone Pellegatta
-                <span className="block mt-2 font-serif-accent italic font-normal text-3xl sm:text-5xl text-gradient">
+                <span className="block mt-1.5 sm:mt-2 font-serif-accent italic font-normal text-[1.75rem] sm:text-5xl text-gradient">
                   from bare metal to qubits.
                 </span>
               </h1>
             </motion.div>
 
             {/* Morphing Subtitle Pill */}
-            <div className="h-8 flex items-center gap-2 text-sm sm:text-base font-mono text-[var(--fg-muted)]">
+            <div className="min-h-[2rem] flex items-center gap-2 text-xs sm:text-base font-mono text-[var(--fg-muted)]">
               <span className="text-[var(--accent-warm)] font-bold">&gt;_</span>
               <AnimatePresence mode="wait">
                 <motion.span
@@ -361,11 +361,11 @@ export const Hero: React.FC = () => {
               initial={{ opacity: 0.94, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35 }}
-              className="flex flex-wrap items-center gap-3 pt-1"
+              className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1"
             >
               <a
                 href="#projects"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm bg-[var(--btn-bg)] text-white shadow-md hover:brightness-110 transition cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm bg-[var(--btn-bg)] text-white shadow-md hover:brightness-110 transition cursor-pointer"
               >
                 Explore Interactive Labs
                 <ArrowDownRight className="w-4 h-4" />
@@ -374,50 +374,54 @@ export const Hero: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setTerminalOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl font-mono font-semibold text-sm bg-[var(--bg-elevated)] text-[var(--fg)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition cursor-pointer"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-mono font-semibold text-sm bg-[var(--bg-elevated)] text-[var(--fg)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition cursor-pointer"
               >
-                <Terminal className="w-4 h-4 text-[var(--accent)]" />
+                <Terminal className="w-4 h-4 text-[var(--accent)] shrink-0" />
                 Launch Shell
               </button>
 
               <a
                 href={PROFILE.cvUrl}
                 download={PROFILE.cvFilename}
-                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm bg-[var(--bg-subtle)] text-[var(--fg)] border border-[var(--border)] hover:border-[var(--border-strong)] transition cursor-pointer"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm bg-[var(--bg-subtle)] text-[var(--fg)] border border-[var(--border)] hover:border-[var(--border-strong)] transition cursor-pointer"
               >
-                <Download className="w-4 h-4 text-[var(--accent-warm)]" />
+                <Download className="w-4 h-4 text-[var(--accent-warm)] shrink-0" />
                 Download CV
               </a>
             </motion.div>
 
             {/* Social + Quick Copy Row */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-2">
+            <div className="flex flex-wrap items-center gap-2 pt-1.5 sm:pt-2">
               <a
                 href={PROFILE.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] transition"
+                className="inline-flex items-center gap-2 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] transition"
               >
-                <GitHubIcon className="w-3.5 h-3.5" />
+                <GitHubIcon className="w-3.5 h-3.5 shrink-0" />
                 github.com/{PROFILE.githubHandle}
               </a>
               <a
                 href={PROFILE.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] transition"
+                className="inline-flex items-center gap-2 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] transition"
               >
-                <LinkedInIcon className="w-3.5 h-3.5 text-[#0A66C2]" />
+                <LinkedInIcon className="w-3.5 h-3.5 text-[#0A66C2] shrink-0" />
                 {PROFILE.linkedinHandle}
               </a>
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition cursor-pointer"
+                className="inline-flex items-center gap-2 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-mono bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition cursor-pointer max-w-full"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Mail className="w-3.5 h-3.5" />}
-                {PROFILE.email}
-                {!copied && <Copy className="w-3 h-3 opacity-60" />}
+                {copied ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                ) : (
+                  <Mail className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span className="truncate">{PROFILE.email}</span>
+                {!copied && <Copy className="w-3 h-3 opacity-60 shrink-0" />}
               </button>
             </div>
           </div>
@@ -517,7 +521,7 @@ export const Hero: React.FC = () => {
                           aria-selected={isSelected}
                           type="button"
                           onClick={() => selectLens(idx)}
-                          className={`py-1.5 px-1 rounded-lg font-mono text-[10px] font-semibold transition cursor-pointer truncate ${
+                          className={`py-2 sm:py-1.5 px-1 rounded-lg font-mono text-[10px] font-semibold transition cursor-pointer truncate ${
                             isSelected
                               ? 'bg-[var(--bg-elevated)] text-[var(--fg)] shadow-sm border border-[var(--border-strong)]'
                               : 'text-[var(--fg-soft)] hover:text-[var(--fg)]'
@@ -553,7 +557,7 @@ export const Hero: React.FC = () => {
                         className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-mono text-[10px] font-semibold border border-[var(--border-strong)] bg-[var(--bg-subtle)] hover:border-[var(--accent)] text-[var(--fg)] hover:text-[var(--accent)] transition cursor-pointer"
                         title={activeLens.ctaLabel}
                       >
-                        <span className="hidden sm:inline">{activeLens.ctaLabel}</span>
+                        <span>{activeLens.ctaLabel}</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
                       </button>
                     </motion.div>
@@ -561,7 +565,7 @@ export const Hero: React.FC = () => {
 
                   {/* Minimal Visited Progress Hairline */}
                   <div className="flex items-center justify-between pt-2 border-t border-[var(--border)] font-mono text-[10px] text-[var(--fg-soft)]">
-                    <span>Click portrait or tabs to shift focus</span>
+                    <span>Tap portrait or tabs to shift focus</span>
                     <span>
                       {visitedLenses.length}/{FOCUS_LENSES.length}
                     </span>

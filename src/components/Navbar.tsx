@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { FileText, Menu, Moon, Sparkles, Sun, Terminal, Trophy, X } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 
@@ -21,11 +21,44 @@ export const Navbar: React.FC = () => {
     setTerminalOpen,
     setCvOpen,
     setEggModalOpen,
+    setPocketPadOpen,
   } = useSite();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeId, setActiveId] = useState<string>('top');
   const [scrollProgress, setScrollProgress] = useState(0);
+  const longPressTimerRef = useRef<number | null>(null);
+  const longPressedRef = useRef(false);
+
+  const clearThemeLongPress = () => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
+
+  const handleThemePointerDown = () => {
+    longPressedRef.current = false;
+    clearThemeLongPress();
+    longPressTimerRef.current = window.setTimeout(() => {
+      longPressedRef.current = true;
+      longPressTimerRef.current = null;
+      try {
+        navigator.vibrate?.(20);
+      } catch {
+        // ignore
+      }
+      setPocketPadOpen(true);
+    }, 500);
+  };
+
+  const handleThemeClick = () => {
+    if (longPressedRef.current) {
+      longPressedRef.current = false;
+      return;
+    }
+    cycleTheme();
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -104,8 +137,9 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setTerminalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium bg-[var(--bg-subtle)] hover:bg-[var(--accent-soft)] text-[var(--fg)] hover:text-[var(--accent)] border border-[var(--border)] transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 h-9 sm:h-8 px-2.5 rounded-lg text-xs font-mono font-medium bg-[var(--bg-subtle)] hover:bg-[var(--accent-soft)] text-[var(--fg)] hover:text-[var(--accent)] border border-[var(--border)] transition-colors cursor-pointer"
             title="Open SimoneOS Terminal (Ctrl+K / Cmd+K)"
+            aria-label="Open SimoneOS interactive shell"
           >
             <Terminal className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Shell</span>
@@ -117,7 +151,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setCvOpen(true)}
-            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--bg-subtle)] hover:bg-[var(--accent-soft)] text-[var(--fg)] hover:text-[var(--accent)] border border-[var(--border)] transition-colors cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium bg-[var(--bg-subtle)] hover:bg-[var(--accent-soft)] text-[var(--fg)] hover:text-[var(--accent)] border border-[var(--border)] transition-colors cursor-pointer"
             title="Quick-view & print CV"
           >
             <FileText className="w-3.5 h-3.5" />
@@ -127,7 +161,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setEggModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-[var(--accent-warm-soft)] text-[var(--accent-warm)] border border-[var(--accent-warm)]/25 hover:brightness-110 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-9 sm:h-8 px-2.5 rounded-lg text-xs font-mono font-semibold bg-[var(--accent-warm-soft)] text-[var(--accent-warm)] border border-[var(--accent-warm)]/25 hover:brightness-110 transition cursor-pointer"
             title="Easter Egg Trophy Hunter"
             aria-label={`Easter eggs found: ${unlockedCoreCount} of ${totalEggs}${bonusUnlocked ? ' plus bonus mission' : ''}`}
           >
@@ -140,10 +174,15 @@ export const Navbar: React.FC = () => {
 
           <button
             type="button"
-            onClick={cycleTheme}
-            className="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
-            title={`Theme: ${theme} (click to switch)`}
-            aria-label="Toggle color theme"
+            onPointerDown={handleThemePointerDown}
+            onPointerUp={clearThemeLongPress}
+            onPointerLeave={clearThemeLongPress}
+            onPointerCancel={clearThemeLongPress}
+            onContextMenu={(e) => e.preventDefault()}
+            onClick={handleThemeClick}
+            className="inline-flex items-center justify-center h-9 w-9 sm:h-8 sm:w-8 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg)] hover:border-[var(--border-strong)] transition-colors cursor-pointer select-none"
+            title={`Theme: ${theme} (tap to switch, hold for SP-80 pad)`}
+            aria-label="Toggle color theme (or hold to open pocket controller)"
           >
             {theme === 'quantum' ? (
               <Sparkles className="w-4 h-4 text-[var(--accent)]" />
@@ -157,7 +196,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="lg:hidden inline-flex items-center justify-center h-8 w-8 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg)] cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center h-9 w-9 sm:h-8 sm:w-8 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg)] cursor-pointer"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
           >
@@ -186,26 +225,39 @@ export const Navbar: React.FC = () => {
                 key={item.id}
                 href={`#${item.id}`}
                 onClick={() => setMobileOpen(false)}
-                className={`px-3 py-2 rounded-lg text-sm font-medium ${
+                className={`px-3.5 py-2.5 rounded-xl text-sm font-medium ${
                   activeId === item.id
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
                     : 'text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)]'
                 }`}
               >
                 {item.label}
               </a>
             ))}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                setCvOpen(true);
-              }}
-              className="mt-1 flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-[var(--fg)] bg-[var(--bg-subtle)] text-left"
-            >
-              <FileText className="w-4 h-4 text-[var(--accent)]" />
-              View / Download CV (PDF)
-            </button>
+            <div className="mt-2 pt-2 border-t border-[var(--border)] grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setTerminalOpen(true);
+                }}
+                className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-mono font-semibold text-[var(--fg)] bg-[var(--bg-subtle)] border border-[var(--border)] cursor-pointer"
+              >
+                <Terminal className="w-3.5 h-3.5 text-[var(--accent)]" />
+                Open Shell
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setCvOpen(true);
+                }}
+                className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-[var(--fg)] bg-[var(--bg-subtle)] border border-[var(--border)] cursor-pointer"
+              >
+                <FileText className="w-3.5 h-3.5 text-[var(--accent-warm)]" />
+                CV (PDF)
+              </button>
+            </div>
           </nav>
         </div>
       )}

@@ -14,9 +14,9 @@ export const SkillsSection: React.FC = () => {
   const linkedProjects = PROJECTS.filter((p) => selectedSkill.projectIds.includes(p.id));
 
   return (
-    <section id="skills" className="py-20 sm:py-24 border-b border-[var(--border)]">
+    <section id="skills" className="py-16 sm:py-24 border-b border-[var(--border)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="mb-10">
+        <div className="mb-8 sm:mb-10">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)] font-semibold mb-2">
             Technical Stack &amp; Credentials
           </p>
@@ -34,9 +34,9 @@ export const SkillsSection: React.FC = () => {
 
         <div className="grid lg:grid-cols-12 gap-6 items-start">
           {/* Interactive Skill Groups */}
-          <div className="lg:col-span-8 min-w-0 space-y-5">
+          <div className="lg:col-span-8 min-w-0 space-y-4 sm:space-y-5">
             {SKILL_GROUPS.map((group) => (
-              <div key={group.category} className="surface-card rounded-2xl p-5">
+              <div key={group.category} className="surface-card rounded-2xl p-4 sm:p-5">
                 <h3 className="font-mono text-xs uppercase tracking-wider text-[var(--fg-soft)] font-semibold mb-3.5">
                   {group.category}
                 </h3>
