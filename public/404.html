@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 — Packet Lost | Simone Pellegatta</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 2rem;
+        background: radial-gradient(circle at top right, #172554, #0b1120 60%);
+        color: #f1f5f9;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      }
+      .card {
+        max-width: 560px;
+        width: 100%;
+        padding: 2.25rem;
+        border-radius: 1.25rem;
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        background: rgba(56, 189, 248, 0.14);
+        color: #38bdf8;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+      h1 {
+        margin: 1rem 0 0.5rem;
+        font-size: clamp(2rem, 6vw, 3rem);
+        letter-spacing: -0.03em;
+      }
+      p {
+        color: #94a3b8;
+        line-height: 1.6;
+        margin: 0.75rem 0;
+      }
+      pre {
+        margin: 1.25rem 0;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        background: #020617;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        color: #7dd3fc;
+        font-size: 0.82rem;
+        overflow-x: auto;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+      }
+      a {
+        text-decoration: none;
+        padding: 0.7rem 1.2rem;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        font-size: 0.92rem;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+      }
+      a:hover {
+        transform: translateY(-1px);
+      }
+      .primary {
+        background: #2563eb;
+        color: #fff;
+      }
+      .secondary {
+        background: rgba(148, 163, 184, 0.14);
+        color: #e2e8f0;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <span class="badge mono">ICMP 404 · DESTINATION UNREACHABLE</span>
+      <h1>Packet lost in superposition.</h1>
+      <p>
+        Even Dijkstra on a dynamic hexagonal grid couldn&rsquo;t find a shortest path to
+        <code class="mono" id="bad-path"></code>.
+      </p>
+      <pre class="mono">$ traceroute simonepellegatta.com
+ 1  milan-polimi.it          0.8 ms
+ 2  espoo-aalto.fi          14.2 ms
+ 3  * * *  404 Not Found (collapsed to |0⟩)</pre>
+      <div class="actions">
+        <a class="primary" href="/">Return to simonepellegatta.com</a>
+        <a class="secondary" href="https://github.com/PellegattaSimone">GitHub Profile</a>
+      </div>
+    </main>
+    <script>
+      document.getElementById('bad-path').textContent = window.location.pathname;
+    </script>
+  </body>
+</html>

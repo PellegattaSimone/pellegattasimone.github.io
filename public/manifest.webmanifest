@@ -1,0 +1,17 @@
+{
+  "name": "Simone Pellegatta — Cloud, HPC & Quantum Computing",
+  "short_name": "Simone Pellegatta",
+  "description": "Personal website and interactive portfolio of Simone Pellegatta (Politecnico di Milano & Aalto University).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F5",
+  "theme_color": "#1D4ED8",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

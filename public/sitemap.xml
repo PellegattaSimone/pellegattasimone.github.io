@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://simonepellegatta.com/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://simonepellegatta.com/simone.jpg</image:loc>
+      <image:title>Simone Pellegatta — Cloud, HPC &amp; Quantum Computing Engineer</image:title>
+      <image:caption>Portrait of Simone Pellegatta, Double M.Sc. student at Politecnico di Milano and Aalto University.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://simonepellegatta.com/og-image.png</image:loc>
+      <image:title>Simone Pellegatta Portfolio Preview</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://simonepellegatta.com/llms.txt</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+</urlset>
