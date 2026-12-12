@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Globe2, HeartHandshake, Keyboard, Music, Play, Volume2 } from 'lucide-react';
 import { HOBBIES, SPOKEN_LANGUAGES, VOLUNTEERING } from '../data/profile';
 import { useSite } from '../context/SiteContext';
+import { getAudioContext, resumeAudioContext } from '../lib/audio';
 
 interface PianoKey {
   note: string;
@@ -59,20 +60,9 @@ export const BeyondCodeSection: React.FC = () => {
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  const playTone = useCallback(
-    (key: PianoKey) => {
+  const scheduleTone = useCallback(
+    (ctx: AudioContext, key: PianoKey) => {
       try {
-        const AudioCtx =
-          window.AudioContext ||
-          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        if (!audioCtxRef.current) {
-          audioCtxRef.current = new AudioCtx();
-        }
-        const ctx = audioCtxRef.current;
-        if (ctx.state === 'suspended') {
-          void ctx.resume();
-        }
-
         const now = ctx.currentTime;
         const osc1 = ctx.createOscillator();
         const osc2 = ctx.createOscillator();
@@ -114,7 +104,25 @@ export const BeyondCodeSection: React.FC = () => {
         osc1.stop(stopAt);
         osc2.stop(stopAt);
       } catch {
-        // Ignore if browser blocks audio
+        // Ignore if the context was closed mid-flight.
+      }
+    },
+    [voice]
+  );
+
+  const playTone = useCallback(
+    (key: PianoKey) => {
+      const ctx = getAudioContext(audioCtxRef);
+      if (ctx) {
+        if (ctx.state === 'running') {
+          scheduleTone(ctx, key);
+        } else {
+          // iOS Safari only unlocks Web Audio from a real user gesture; wait
+          // for the resume promise before scheduling the first note.
+          void resumeAudioContext(ctx).then((ready) => {
+            if (ready) scheduleTone(ctx, key);
+          });
+        }
       }
 
       setActiveNote(key.note);
@@ -128,8 +136,22 @@ export const BeyondCodeSection: React.FC = () => {
         return next;
       });
     },
-    [unlockEgg, voice]
+    [scheduleTone, unlockEgg]
   );
+
+  // iOS only unlocks Web Audio from a real touch/click gesture. Pointer
+  // events cover mouse and pen; touch goes through touchstart so Safari
+  // always treats it as a user activation.
+  const handleKeyPointerDown = (e: React.PointerEvent<HTMLButtonElement>, key: PianoKey) => {
+    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    playTone(key);
+  };
+
+  const handleKeyTouchStart = (key: PianoKey) => {
+    playTone(key);
+  };
 
   // Computer keyboard playability (desktop only: A-K white keys, W/E/T/Y/U black keys)
   useEffect(() => {
@@ -152,6 +174,12 @@ export const BeyondCodeSection: React.FC = () => {
 
   const playDemoRiff = () => {
     if (playingRiff) return;
+
+    // Prime the context inside the click gesture; the notes below fire from
+    // timers, which iOS no longer treats as user activation.
+    const ctx = getAudioContext(audioCtxRef);
+    if (ctx) void resumeAudioContext(ctx);
+
     setPlayingRiff(true);
     const sequence = [0, 2, 4, 5, 4, 2, 7, 4];
     sequence.forEach((whiteIdx, step) => {
@@ -305,7 +333,7 @@ export const BeyondCodeSection: React.FC = () => {
               </div>
 
               {/* Synth Voice Selector */}
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div className="flex flex-col items-start gap-2 mb-3">
                 <p className="text-xs text-[var(--fg-muted)] m-0">
                   {supportsKeyboard && keyboardEnabled
                     ? 'Press A–K (white) & W, E, T, Y, U (black) on your keyboard!'
@@ -346,11 +374,8 @@ export const BeyondCodeSection: React.FC = () => {
                       <button
                         key={k.note}
                         type="button"
-                        onPointerDown={(e) => {
-                          if (e.pointerType === 'mouse' && e.button !== 0) return;
-                          e.preventDefault();
-                          playTone(k);
-                        }}
+                        onPointerDown={(e) => handleKeyPointerDown(e, k)}
+                        onTouchStart={() => handleKeyTouchStart(k)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
@@ -381,11 +406,8 @@ export const BeyondCodeSection: React.FC = () => {
                       <button
                         key={k.note}
                         type="button"
-                        onPointerDown={(e) => {
-                          if (e.pointerType === 'mouse' && e.button !== 0) return;
-                          e.preventDefault();
-                          playTone(k);
-                        }}
+                        onPointerDown={(e) => handleKeyPointerDown(e, k)}
+                        onTouchStart={() => handleKeyTouchStart(k)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();

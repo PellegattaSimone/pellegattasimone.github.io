@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { EASTER_EGGS, PROFILE } from '../data/profile';
 import { useSite } from '../context/SiteContext';
+import { getAudioContext, resumeAudioContext } from '../lib/audio';
 
 /* =========================================================================
    1. ORIGINAL PDF CV VIEWER & DOWNLOAD MODAL
@@ -363,39 +364,34 @@ export const PocketPadModal: React.FC = () => {
     }
   }, [pocketPadOpen]);
 
-  const getAudioCtx = useCallback((): AudioContext | null => {
-    try {
-      const Ctor =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!Ctor) return null;
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new Ctor();
-      }
-      if (audioCtxRef.current.state === 'suspended') {
-        void audioCtxRef.current.resume();
-      }
-      return audioCtxRef.current;
-    } catch {
-      return null;
-    }
-  }, []);
+  const getAudioCtx = useCallback((): AudioContext | null => getAudioContext(audioCtxRef), []);
 
   const playBlip = useCallback(
     (freq: number, type: OscillatorType = 'square', duration = 0.065) => {
       const ctx = getAudioCtx();
       if (!ctx) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.055, now);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + duration + 0.01);
+
+      const schedule = () => {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.01);
+      };
+
+      if (ctx.state === 'running') {
+        schedule();
+      } else {
+        void resumeAudioContext(ctx).then((ready) => {
+          if (ready) schedule();
+        });
+      }
     },
     [getAudioCtx]
   );
@@ -403,20 +399,31 @@ export const PocketPadModal: React.FC = () => {
   const playVictoryArpeggio = useCallback(() => {
     const ctx = getAudioCtx();
     if (!ctx) return;
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((freq, idx) => {
-      const start = ctx.currentTime + idx * 0.065;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(freq, start);
-      gain.gain.setValueAtTime(0.06, start);
-      gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.11);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + 0.12);
-    });
+
+    const schedule = () => {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const start = ctx.currentTime + idx * 0.065;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.06, start);
+        gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.11);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.12);
+      });
+    };
+
+    if (ctx.state === 'running') {
+      schedule();
+    } else {
+      void resumeAudioContext(ctx).then((ready) => {
+        if (ready) schedule();
+      });
+    }
   }, [getAudioCtx]);
 
   const handlePress = useCallback(
@@ -473,9 +480,11 @@ export const PocketPadModal: React.FC = () => {
 
   const bindPadButton = (key: PadKey) => ({
     onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
+      if (e.pointerType === 'touch') return;
       e.preventDefault();
       handlePress(key);
     },
+    onTouchStart: () => handlePress(key),
     onKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
